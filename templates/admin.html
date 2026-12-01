@@ -4,64 +4,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestione prodotti - ElectroShop</title>
+    <title>Pannello gestore - ElectroShop</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f6fa;
+        }
+
         .admin-container {
-            max-width: 1150px;
+            max-width: 1250px;
             margin: 35px auto;
-            padding: 0 20px;
+            padding: 0 22px;
         }
 
         .admin-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 20px;
             flex-wrap: wrap;
+            margin-bottom: 25px;
+            background: white;
+            padding: 25px 28px;
+            border-radius: 13px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.04);
+        }
+
+        .admin-top h1 {
+            margin: 0 0 8px;
+            font-size: 29px;
+            color: #172033;
+        }
+
+        .admin-top p {
+            margin: 0;
+            color: #7b8495;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .admin-button,
+        .action-link {
+            display: inline-block;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .admin-button:hover,
+        .action-link:hover {
+            background: #12558c;
+            transform: translateY(-1px);
+        }
+
+        /* STATISTICHE */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
             margin-bottom: 25px;
         }
 
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            border: 1px solid #e9edf3;
+            box-shadow: 0 3px 14px rgba(0,0,0,.04);
+            min-width: 0;
+        }
+
+        .stat-label {
+            color: #7b8495;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            color: #172033;
+            font-size: 27px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            color: #9aa2af;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* SEZIONI */
+
         .admin-section {
             background: white;
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 28px;
-            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+            padding: 28px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.04);
+            border: 1px solid #e9edf3;
         }
 
         .admin-section h2 {
-            margin-top: 0;
+            margin: 0 0 23px;
+            font-size: 20px;
+            color: #202b3c;
         }
+
+        /* MODULO PRODOTTI */
 
         .admin-form {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
+            gap: 20px;
         }
 
         .admin-form label {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 9px;
             font-weight: 600;
+            font-size: 14px;
+            color: #374256;
         }
 
         .admin-form input,
         .admin-form select,
         .admin-form textarea {
             width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
+            padding: 12px 14px;
+            border: 1px solid #dce1e9;
+            border-radius: 8px;
+            background: #fff;
+            color: #263246;
             font: inherit;
-            box-sizing: border-box;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .admin-form input:focus,
+        .admin-form select:focus,
+        .admin-form textarea:focus {
+            outline: none;
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
         }
 
         .admin-form textarea {
-            min-height: 95px;
+            min-height: 110px;
             resize: vertical;
         }
 
@@ -69,23 +179,28 @@
             grid-column: 1 / -1;
         }
 
-        .admin-button,
-        .action-link {
-            display: inline-block;
-            padding: 10px 15px;
-            border: 0;
-            border-radius: 7px;
-            background: #1769aa;
-            color: white;
-            text-decoration: none;
+        .admin-form input[type="file"] {
+            background: #f8f9fb;
             cursor: pointer;
-            font: inherit;
         }
 
-        .admin-button:hover,
-        .action-link:hover {
-            opacity: .88;
+        .admin-form input[type="file"]::file-selector-button {
+            padding: 8px 13px;
+            margin-right: 12px;
+            border: 0;
+            border-radius: 6px;
+            background: #e7f1fa;
+            color: #1769aa;
+            font-weight: 600;
+            cursor: pointer;
         }
+
+        .admin-form .admin-button {
+            padding: 12px 22px;
+            font-size: 14px;
+        }
+
+        /* TABELLA */
 
         .products-table-wrap {
             overflow-x: auto;
@@ -99,29 +214,34 @@
 
         .products-table th,
         .products-table td {
-            padding: 13px 10px;
-            border-bottom: 1px solid #e5e5e5;
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f4;
             text-align: left;
             vertical-align: middle;
         }
 
         .products-table th {
-            background: #f5f7fa;
+            background: #f7f8fa;
+            color: #7c8698;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .products-table td {
+            color: #303b4e;
+            font-size: 14px;
+        }
+
+        .products-table tbody tr:hover {
+            background: #fafbfd;
         }
 
         .product-thumb {
             width: 65px;
             height: 60px;
             object-fit: contain;
-            border-radius: 6px;
-            background: #f5f5f5;
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
+            border-radius: 7px;
+            background: #f5f6f8;
         }
 
         .edit-link {
@@ -129,9 +249,17 @@
             color: #171717;
         }
 
+        .edit-link:hover {
+            background: #ce8610;
+        }
+
         .delete-button {
             background: #c93636;
             color: white;
+        }
+
+        .delete-button:hover {
+            background: #a92323;
         }
 
         .delete-form {
@@ -143,9 +271,10 @@
         }
 
         .flash-messages p {
-            padding: 11px 14px;
+            padding: 12px 15px;
             background: #e8f5e9;
-            border-radius: 7px;
+            color: #24733b;
+            border-radius: 8px;
         }
 
         .back-link {
@@ -153,7 +282,27 @@
             text-decoration: none;
         }
 
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media(max-width: 650px) {
+            .admin-container {
+                padding: 0 13px;
+            }
+
+            .admin-top {
+                padding: 20px;
+            }
+
+            .admin-top h1 {
+                font-size: 24px;
+            }
+
             .admin-form {
                 grid-template-columns: 1fr;
             }
@@ -163,7 +312,34 @@
             }
 
             .admin-section {
+                padding: 18px;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .actions .action-link {
+                text-align: center;
+                width: 100%;
+            }
+
+            .stats-grid {
+                gap: 12px;
+            }
+
+            .stat-card {
                 padding: 17px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -185,18 +361,69 @@
 
 <main class="admin-container">
 
+    <!-- INTESTAZIONE -->
+
     <div class="admin-top">
         <div>
             <h1>Pannello gestore</h1>
             <p>Gestisci i prodotti del tuo negozio elettronico.</p>
         </div>
 
-        <a class="back-link" href="{{ url_for('dashboard') }}">
-            ← Torna al negozio
-        </a>
+        <div class="actions">
+            <a class="action-link" href="{{ url_for('gestione_ordini') }}">
+                Gestione ordini
+            </a>
+        </div>
     </div>
 
+    <!-- STATISTICHE -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Fatturato totale</div>
+            <div class="stat-value">
+                € {{ "{:,.2f}".format(fatturato).replace(",", "X").replace(".", ",").replace("X", ".") }}
+            </div>
+            <div class="stat-description">
+                Valore complessivo degli ordini
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Ordini ricevuti</div>
+            <div class="stat-value">
+                {{ numero_ordini }}
+            </div>
+            <div class="stat-description">
+                Ordini registrati nel negozio
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Prodotti venduti</div>
+            <div class="stat-value">
+                {{ prodotti_venduti }}
+            </div>
+            <div class="stat-description">
+                Pezzi venduti complessivamente
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Numero clienti</div>
+            <div class="stat-value">
+                {{ numero_clienti }}
+            </div>
+            <div class="stat-description">
+                Account clienti verificati
+            </div>
+        </div>
+
+    </section>
+
     <!-- MESSAGGI -->
+
     <div class="flash-messages">
         {% with messaggi = get_flashed_messages() %}
             {% if messaggi %}
@@ -208,6 +435,7 @@
     </div>
 
     <!-- AGGIUNTA PRODOTTO -->
+
     <section class="admin-section">
 
         <h2>Aggiungi un prodotto</h2>
@@ -244,9 +472,9 @@
             </label>
 
             <label>
-                Categoria
-                <select name="categoria">
-                    <option value="">Nessuna categoria</option>
+                Categoria *
+                <select name="categoria" required>
+                    <option value="">Seleziona una categoria</option>
                     {% for slug, nome in categorie %}
                         <option value="{{ slug }}">{{ nome }}</option>
                     {% endfor %}
@@ -277,6 +505,7 @@
     </section>
 
     <!-- ELENCO PRODOTTI -->
+
     <section class="admin-section">
 
         <h2>Prodotti presenti ({{ prodotti|length }})</h2>

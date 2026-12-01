@@ -165,7 +165,11 @@
 <body>
 
     <header class="header">
-        <a href="{{ url_for('home') }}" class="logo">Electro<span>Shop</span></a>
+        <a href="{{ url_for('home') }}" class="logo">
+    <img src="{{ url_for('static', filename='img/logo/images.png') }}"
+         alt="Logo ElectroShop"
+         style="height: 48px; width: auto; object-fit: contain;">
+        </a>
 
         <nav class="header-links">
             <a href="{{ url_for('home') }}">Negozio</a>

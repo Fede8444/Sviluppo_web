@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I miei dati - ElectroShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img src="{{ url_for('static', filename='img/logo/images.png') }}"
+                 alt="Logo ElectroShop">
+        </a>
+
+        <nav class="header-links">
+            <a href="{{ url_for('dashboard') }}">Negozio</a>
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+        </nav>
+    </header>
+
+    <main class="account-page">
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Torna al negozio
+        </a>
+
+        <h1>I miei dati personali</h1>
+
+        <p class="page-description">
+            Qui puoi consultare le informazioni del tuo account ElectroShop.
+        </p>
+
+        <section class="account-card">
+
+            <div class="account-card-icon">👤</div>
+
+            <div class="account-card-content">
+
+                <h2>Informazioni personali</h2>
+
+                <div class="account-data-row">
+                    <span>Nome</span>
+                    <strong>{{ nome or 'Non ancora disponibile' }}</strong>
+                </div>
+
+                <div class="account-data-row">
+                    <span>Cognome</span>
+                    <strong>{{ cognome or 'Non ancora disponibile' }}</strong>
+                </div>
+
+                <div class="account-data-row">
+                    <span>Email</span>
+                    <strong>{{ email }}</strong>
+                </div>
+
+                <div class="account-data-row">
+                    <span>Telefono</span>
+                    <strong>{{ telefono or 'Non ancora disponibile' }}</strong>
+                </div>
+
+                <div class="account-data-row">
+                    <span>Tipo di account</span>
+                    <strong>
+                        {{ 'Gestore' if ruolo == 'gestore' else 'Cliente' }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <p class="page-description">
+            Nome, cognome e telefono vengono recuperati dai dati dell'ultimo ordine effettuato.
+        </p>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I miei ordini - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .order-status {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .order-status.spedito {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .order-status.consegnato {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img src="{{ url_for('static', filename='img/logo/images.png') }}"
+                 alt="Logo ElectroShop">
+        </a>
+
+        <nav class="header-links">
+            <a href="{{ url_for('dashboard') }}">Negozio</a>
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+        </nav>
+    </header>
+
+    <main class="account-page">
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Torna al negozio
+        </a>
+
+        <h1>I miei ordini</h1>
+
+        <p class="page-description">
+            Qui trovi tutti gli ordini effettuati con il tuo account
+            e puoi controllarne lo stato.
+        </p>
+
+        {% if ordini %}
+
+            <section class="orders-list">
+
+                {% for ordine in ordini %}
+
+                    <article class="order-card">
+
+                        <div class="order-card-top">
+
+                            <div>
+                                <span class="order-label">Ordine</span>
+                                <strong>#{{ ordine[0] }}</strong>
+                            </div>
+
+                            <div>
+                                <span class="order-label">Data</span>
+                                <strong>
+                                    {{ ordine[1].strftime('%d/%m/%Y') if ordine[1] else 'Non disponibile' }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="order-card-bottom">
+
+                            <div>
+                                <span class="order-label">Totale</span>
+                                <strong class="order-total">
+                                    {{ "%.2f"|format(ordine[2])|replace(".", ",") }} €
+                                </strong>
+
+                                <br>
+
+                                <span class="order-label">Stato ordine</span>
+
+                                <span class="order-status
+                                    {% if ordine[3] == 'Spedito' %}spedito
+                                    {% elif ordine[3] == 'Consegnato' %}consegnato
+                                    {% endif %}">
+                                    {{ ordine[3] }}
+                                </span>
+                            </div>
+
+                            <a href="{{ url_for('ordine_confermato', id_ordine=ordine[0]) }}"
+                               class="order-button">
+                                Dettagli ordine
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% else %}
+
+            <section class="empty-orders">
+                <div class="empty-orders-icon">📦</div>
+
+                <h2>Non hai ancora effettuato ordini</h2>
+
+                <p>Quando acquisterai un prodotto, lo troverai qui.</p>
+
+                <a href="{{ url_for('dashboard') }}" class="order-button">
+                    Scopri i prodotti
+                </a>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

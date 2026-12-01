@@ -36,7 +36,7 @@
             font-weight: bold;
         }
 
-        input, textarea {
+        input, textarea, select {
             width: 100%;
             padding: 11px;
             margin-top: 6px;
@@ -123,31 +123,33 @@
 
     <form method="POST" enctype="multipart/form-data">
 
-        <label>
-            Categoria
-            <select name="categoria">
-                <option value="">Nessuna categoria</option>
-                {% for slug, nome in categorie %}
-                    <option value="{{ slug }}" {{ 'selected' if prodotto[5] == slug }}>
-                        {{ nome }}
-                    </option>
-                {% endfor %}
-            </select>
-        </label>
+        <label for="categoria">Categoria *</label>
+        <select name="categoria" id="categoria" required>
+            <option value="">Seleziona una categoria</option>
 
-        <label>Nome prodotto</label>
-        <input type="text" name="nome" value="{{ prodotto[1] }}" required>
+            {% for slug, nome in categorie %}
+                <option value="{{ slug }}"
+                    {% if prodotto[5] == slug %}selected{% endif %}>
+                    {{ nome }}
+                </option>
+            {% endfor %}
+        </select>
 
-        <label>Descrizione</label>
-        <textarea name="descrizione" required>{{ prodotto[2] }}</textarea>
+        <label for="nome">Nome prodotto</label>
+        <input type="text" id="nome" name="nome"
+               value="{{ prodotto[1] }}" required>
 
-        <label>Prezzo (€)</label>
-        <input type="number" name="prezzo" step="0.01" min="0"
+        <label for="descrizione">Descrizione</label>
+        <textarea id="descrizione" name="descrizione" required>{{ prodotto[2] }}</textarea>
+
+        <label for="prezzo">Prezzo (€)</label>
+        <input type="number" id="prezzo" name="prezzo"
+               step="0.01" min="0"
                value="{{ prodotto[3] }}" required>
 
-        <label>Quantità disponibile</label>
-        <input type="number" name="quantita" min="0"
-               value="{{ prodotto[4] }}" required>
+        <label for="quantita">Quantità disponibile</label>
+        <input type="number" id="quantita" name="quantita"
+               min="0" value="{{ prodotto[4] }}" required>
 
         <label>Immagine prodotto</label>
 
@@ -155,10 +157,16 @@
 
             <p>Immagine attuale o nuova anteprima</p>
 
-            <img id="anteprima"
-                 src="{{ url_for('static', filename=prodotto[5]) if prodotto[5] else '' }}"
-                 alt="Anteprima prodotto"
-                 style="{{ 'display:block;' if prodotto[5] else 'display:none;' }}">
+            {% if immagine_url %}
+                <img id="anteprima"
+                     src="{{ immagine_url }}"
+                     alt="Anteprima prodotto">
+            {% else %}
+                <img id="anteprima"
+                     src=""
+                     alt="Anteprima prodotto"
+                     style="display:none;">
+            {% endif %}
 
             <br>
 

@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 from functools import wraps
 import secrets
 import hashlib
-import password
+
 import email_config
 import mysql.connector
 import smtplib
@@ -27,11 +27,18 @@ token_validi = set()
 
 CATEGORIE = [
     ("smartphone", "Smartphone"),
-    ("computer", "Computer"),
-    ("gaming", "Gaming"),
-    ("audio", "Audio"),
-    ("accessori", "Accessori")
+    ("memoria", "Memoria"),
+    ("cuffie", "Cuffie"),
+    ("schede-video", "Schede video"),
+    ("accessori", "Accessori"),
+    ("periferiche", "Periferiche"),
+    ("processori", "Processori"),
+    ("monitor", "Monitor")
 ]
+
+CATEGORIE_NOMI = dict(CATEGORIE)
+
+CATEGORIE_NOMI = dict(CATEGORIE)
 
 CATEGORIE_NOMI = dict(CATEGORIE)
 
@@ -761,7 +768,6 @@ def dashboard():
     if prezzo_max is None:
         prezzo_max_txt = ""
 
-    # Se minimo e massimo sono invertiti, li scambio
     if prezzo_min is not None and prezzo_max is not None and prezzo_min > prezzo_max:
         prezzo_min, prezzo_max = prezzo_max, prezzo_min
         prezzo_min_txt, prezzo_max_txt = prezzo_max_txt, prezzo_min_txt
@@ -813,10 +819,17 @@ def dashboard():
     cursor = conn.cursor()
 
     try:
-
         cursor.execute(query, tuple(parametri))
-
         prodotti = cursor.fetchall()
+
+        # Recupera gli ID dei prodotti salvati nei preferiti
+        cursor.execute("""
+            SELECT id_prodotto
+            FROM preferiti
+            WHERE id_persona = %s
+        """, (session["id_persona"],))
+
+        preferiti_ids = {riga[0] for riga in cursor.fetchall()}
 
     finally:
         cursor.close()
@@ -842,8 +855,182 @@ def dashboard():
         "negozio.html",
         prodotti=prodotti,
         filtri=filtri,
-        filtri_attivi=filtri_attivi
+        filtri_attivi=filtri_attivi,
+        preferiti_ids=preferiti_ids
     )
+    
+@app.route("/preferiti")
+@login_required
+def preferiti():
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT p.id_prodotto, p.nome, p.descrizione,
+                   p.prezzo, p.quantita
+            FROM preferiti f
+            JOIN prodotti p ON f.id_prodotto = p.id_prodotto
+            WHERE f.id_persona = %s
+            ORDER BY f.id_preferito DESC
+        """, (session["id_persona"],))
+
+        prodotti = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("preferiti.html", prodotti=prodotti)
+
+
+@app.route("/preferiti/toggle/<int:id_prodotto>", methods=["POST"])
+@login_required
+def toggle_preferito(id_prodotto):
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT id_preferito
+            FROM preferiti
+            WHERE id_persona = %s AND id_prodotto = %s
+        """, (session["id_persona"], id_prodotto))
+
+        presente = cursor.fetchone()
+
+        if presente:
+            cursor.execute("""
+                DELETE FROM preferiti
+                WHERE id_persona = %s AND id_prodotto = %s
+            """, (session["id_persona"], id_prodotto))
+
+            flash("Prodotto rimosso dai preferiti.")
+
+        else:
+            cursor.execute("""
+                SELECT id_prodotto
+                FROM prodotti
+                WHERE id_prodotto = %s
+            """, (id_prodotto,))
+
+            prodotto = cursor.fetchone()
+
+            if prodotto is None:
+                return "Prodotto non trovato", 404
+
+            cursor.execute("""
+                INSERT INTO preferiti (id_persona, id_prodotto)
+                VALUES (%s, %s)
+            """, (session["id_persona"], id_prodotto))
+
+            flash("Prodotto aggiunto ai preferiti!")
+
+        conn.commit()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    # Accetta solo destinazioni interne al sito
+    destinazione = request.form.get("next", "")
+
+    if (
+        not destinazione.startswith("/")
+        or destinazione.startswith("//")
+        or "\\" in destinazione
+    ):
+        destinazione = url_for("dashboard")
+
+    return redirect(destinazione)
+    
+@app.route("/ordini")
+@login_required
+def ordini():
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT id_ordine, data_ordine, totale, stato
+            FROM ordini
+            WHERE id_persona = %s
+            ORDER BY data_ordine DESC, id_ordine DESC
+        """, (session["id_persona"],))
+
+        lista_ordini = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "ordini.html",
+        ordini=lista_ordini
+    )
+    
+
+@app.route("/account")
+@login_required
+def account():
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        # Recupera email e ruolo dell'account
+        cursor.execute("""
+            SELECT username, ruolo
+            FROM persone
+            WHERE id_persona = %s
+        """, (session["id_persona"],))
+
+        persona = cursor.fetchone()
+
+        if persona is None:
+            session.clear()
+            return redirect(url_for("login"))
+
+        email = persona[0]
+        ruolo = persona[1]
+
+        # Recupera i dati personali dall'ultimo ordine
+        cursor.execute("""
+            SELECT nome, cognome, telefono
+            FROM ordini
+            WHERE id_persona = %s
+            ORDER BY data_ordine DESC, id_ordine DESC
+            LIMIT 1
+        """, (session["id_persona"],))
+
+        ultimo_ordine = cursor.fetchone()
+
+        if ultimo_ordine:
+            nome = ultimo_ordine[0]
+            cognome = ultimo_ordine[1]
+            telefono = ultimo_ordine[2]
+        else:
+            nome = None
+            cognome = None
+            telefono = None
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "account.html",
+        email=email,
+        ruolo=ruolo,
+        nome=nome,
+        cognome=cognome,
+        telefono=telefono
+    )
+
 
 
 @app.route("/prodotto/<int:id_prodotto>")
@@ -1403,6 +1590,7 @@ def admin():
 
     try:
 
+        # Recupera tutti i prodotti
         cursor.execute("""
             SELECT id_prodotto, nome, descrizione, prezzo, quantita, categoria
             FROM prodotti
@@ -1411,11 +1599,143 @@ def admin():
 
         prodotti = cursor.fetchall()
 
+        # Recupera le statistiche del negozio
+        cursor.execute("""
+            SELECT
+                (SELECT COALESCE(SUM(totale), 0)
+                 FROM ordini),
+
+                (SELECT COUNT(*)
+                 FROM ordini),
+
+                (SELECT COALESCE(SUM(quantita), 0)
+                 FROM righe_ordine),
+
+                (SELECT COUNT(*)
+                 FROM persone
+                 WHERE verificato = 1
+                 AND (ruolo IS NULL OR ruolo <> 'gestore'))
+        """)
+
+        statistiche = cursor.fetchone()
+
+        fatturato = statistiche[0]
+        numero_ordini = statistiche[1]
+        prodotti_venduti = statistiche[2]
+        numero_clienti = statistiche[3]
+
     finally:
         cursor.close()
         conn.close()
 
-    return render_template("admin.html", prodotti=prodotti)
+    return render_template(
+        "admin.html",
+        prodotti=prodotti,
+        fatturato=fatturato,
+        numero_ordini=numero_ordini,
+        prodotti_venduti=prodotti_venduti,
+        numero_clienti=numero_clienti
+    )
+
+
+@app.route("/admin/ordini")
+@admin_required
+def gestione_ordini():
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute("""
+            SELECT o.id_ordine, o.nome, o.cognome, p.username,
+                   o.data_ordine, o.totale, o.stato,
+                   o.indirizzo, o.citta, o.cap, o.provincia, o.telefono
+            FROM ordini o
+            JOIN persone p ON o.id_persona = p.id_persona
+            ORDER BY o.data_ordine DESC, o.id_ordine DESC
+        """)
+
+        risultati = cursor.fetchall()
+
+        lista_ordini = []
+
+        for ordine in risultati:
+
+            cursor.execute("""
+                SELECT nome_prodotto, quantita, prezzo_unitario
+                FROM righe_ordine
+                WHERE id_ordine = %s
+            """, (ordine[0],))
+
+            prodotti_ordine = cursor.fetchall()
+
+            lista_ordini.append({
+                "id": ordine[0],
+                "nome": ordine[1],
+                "cognome": ordine[2],
+                "email": ordine[3],
+                "data": ordine[4],
+                "totale": ordine[5],
+                "stato": ordine[6],
+                "indirizzo": ordine[7],
+                "citta": ordine[8],
+                "cap": ordine[9],
+                "provincia": ordine[10],
+                "telefono": ordine[11],
+                "prodotti": prodotti_ordine
+            })
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "gestione_ordini.html",
+        ordini=lista_ordini
+    )
+
+
+@app.route("/admin/ordine/<int:id_ordine>/stato", methods=["POST"])
+@admin_required
+def modifica_stato_ordine(id_ordine):
+
+    stato = request.form.get("stato", "")
+
+    stati_validi = [
+        "In preparazione",
+        "Spedito",
+        "Consegnato"
+    ]
+
+    if stato not in stati_validi:
+        flash("Stato dell'ordine non valido.")
+        return redirect(url_for("gestione_ordini"))
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute("""
+            UPDATE ordini
+            SET stato = %s
+            WHERE id_ordine = %s
+        """, (stato, id_ordine))
+
+        conn.commit()
+
+        if cursor.rowcount > 0:
+            flash("Stato dell'ordine aggiornato correttamente.")
+        else:
+            flash("Ordine non trovato.")
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect(url_for("gestione_ordini"))
+
 
 
 @app.route("/admin/prodotto/nuovo", methods=["POST"])

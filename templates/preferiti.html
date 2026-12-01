@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>I miei preferiti - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f6f8;
+            color: #252525;
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER */
+
+        .header {
+            height: 100px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+
+        /* LOGO */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* PULSANTE TORNA AL NEGOZIO */
+
+        .torna-negozio {
+            text-decoration: none;
+            color: white;
+            background: #252525;
+            padding: 11px 20px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .torna-negozio:hover {
+            background: #444;
+            transform: translateY(-2px);
+        }
+
+        /* CONTENUTO */
+
+        .preferiti-container {
+            max-width: 1250px;
+            margin: 45px auto;
+            padding: 0 25px 50px;
+        }
+
+        .preferiti-intestazione {
+            margin-bottom: 35px;
+        }
+
+        .preferiti-intestazione h1 {
+            font-size: 30px;
+            margin: 0 0 10px;
+            font-weight: 700;
+        }
+
+        .preferiti-intestazione h1 span {
+            color: #d95763;
+        }
+
+        .preferiti-intestazione p {
+            color: #777;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* GRIGLIA PRODOTTI */
+
+        .preferiti-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 25px;
+        }
+
+        .preferito-card {
+            position: relative;
+            background: white;
+            border: 1px solid #eeeeee;
+            border-radius: 13px;
+            padding: 18px;
+            text-align: left;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.045);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .preferito-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 9px 24px rgba(0,0,0,0.09);
+        }
+
+        .preferito-immagine {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            background: #fafafa;
+            border-radius: 9px;
+            padding: 12px;
+        }
+
+        .preferito-immagine img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .preferito-card h3 {
+            font-size: 17px;
+            line-height: 1.4;
+            margin: 0 0 9px;
+            color: #222;
+        }
+
+        .preferito-descrizione {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 39px;
+            margin: 0 0 12px;
+        }
+
+        .preferito-prezzo {
+            font-size: 21px;
+            font-weight: 700;
+            color: #222;
+            margin: 12px 0;
+        }
+
+        .preferito-disponibilita {
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .disponibile {
+            color: #23834b;
+        }
+
+        .non-disponibile {
+            color: #c34d55;
+        }
+
+        /* PULSANTI */
+
+        .preferito-link {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            background: #252525;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .preferito-link:hover {
+            background: #444;
+        }
+
+        .rimuovi-preferito {
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .rimuovi-preferito button {
+            border: none;
+            background: transparent;
+            color: #c45b65;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px;
+            transition: color 0.2s;
+        }
+
+        .rimuovi-preferito button:hover {
+            color: #963b45;
+            text-decoration: underline;
+        }
+
+        /* PREFERITI VUOTI */
+
+        .nessun-preferito {
+            background: white;
+            border: 1px solid #eeeeee;
+            border-radius: 13px;
+            padding: 65px 20px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .cuore-vuoto {
+            font-size: 55px;
+            color: #d95763;
+            margin-bottom: 15px;
+        }
+
+        .nessun-preferito h2 {
+            font-size: 22px;
+            margin: 0 0 10px;
+        }
+
+        .nessun-preferito p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .nessun-preferito .preferito-link {
+            display: inline-block;
+            width: auto;
+            padding: 12px 25px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            .header {
+                height: 85px;
+                padding: 0 18px;
+            }
+
+            .logo img {
+                width: 55px;
+                height: 55px;
+            }
+
+            .torna-negozio {
+                padding: 10px 13px;
+                font-size: 12px;
+            }
+
+            .preferiti-container {
+                margin: 30px auto;
+                padding: 0 15px 35px;
+            }
+
+            .preferiti-intestazione h1 {
+                font-size: 25px;
+            }
+
+            .preferiti-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .preferito-card {
+                padding: 12px;
+            }
+
+            .preferito-immagine {
+                height: 135px;
+            }
+
+            .preferito-card h3 {
+                font-size: 14px;
+            }
+
+            .preferito-descrizione {
+                font-size: 12px;
+            }
+
+            .preferito-prezzo {
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .preferiti-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="torna-negozio">
+            Torna al negozio
+        </a>
+
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+
+    <main class="preferiti-container">
+
+        <div class="preferiti-intestazione">
+            <h1><span>♥</span> I miei preferiti</h1>
+            <p>Tutti i prodotti che hai salvato e che vuoi tenere d'occhio.</p>
+        </div>
+
+        {% if prodotti %}
+
+            <div class="preferiti-grid">
+
+                {% for prodotto in prodotti %}
+
+                    <div class="preferito-card">
+
+                        <div class="preferito-immagine">
+                            <img
+                                src="{{ url_for('immagine_prodotto', id_prodotto=prodotto[0]) }}"
+                                alt="{{ prodotto[1] }}"
+                            >
+                        </div>
+
+                        <h3>{{ prodotto[1] }}</h3>
+
+                        <p class="preferito-descrizione">
+                            {{ prodotto[2] or 'Nessuna descrizione disponibile.' }}
+                        </p>
+
+                        <div class="preferito-prezzo">
+                            € {{ "%.2f"|format(prodotto[3]|float) }}
+                        </div>
+
+                        <div class="preferito-disponibilita">
+
+                            {% if prodotto[4] > 0 %}
+
+                                <span class="disponibile">
+                                    ● Disponibile
+                                </span>
+
+                            {% else %}
+
+                                <span class="non-disponibile">
+                                    ● Non disponibile
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <a
+                            href="{{ url_for('dettaglio_prodotto', id_prodotto=prodotto[0]) }}"
+                            class="preferito-link"
+                        >
+                            Visualizza prodotto
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('toggle_preferito', id_prodotto=prodotto[0]) }}"
+                            class="rimuovi-preferito"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{{ request.path }}"
+                            >
+
+                            <button type="submit">
+                                ♥ Rimuovi dai preferiti
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="nessun-preferito">
+
+                <div class="cuore-vuoto">♡</div>
+
+                <h2>Non hai ancora aggiunto preferiti</h2>
+
+                <p>
+                    Quando salvi un prodotto con il cuore,
+                    lo troverai qui.
+                </p>
+
+                <a href="{{ url_for('dashboard') }}" class="preferito-link">
+                    Scopri i prodotti
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -13,19 +14,20 @@
         }
 
         body {
-            background: #f3f4f6;
-            color: #131921;
             margin: 0;
+            background: #f3f5f8;
+            color: #202936;
             font-family: Arial, sans-serif;
         }
 
         .barra-superiore {
             background: #131921;
             color: white;
-            padding: 18px 5%;
+            padding: 14px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
         }
 
         .logo {
@@ -33,101 +35,251 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            background-color: #D9DEE5;
+            background: #D9DEE5;
             padding: 5px;
-            border-radius: 8px;
+            border-radius: 9px;
             text-decoration: none;
         }
 
         .logo img {
-            width: 75px;
-            height: 75px;
+            width: 65px;
+            height: 65px;
             object-fit: contain;
             display: block;
+        }
+
+        .link-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
         }
 
         .link-header a {
             color: white;
             text-decoration: none;
-            margin-left: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .link-header a:hover {
+            color: #ffd814;
         }
 
         .pagina {
-            max-width: 850px;
-            margin: 25px auto;
-            padding: 0 25px;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 22px 40px;
         }
 
         .box {
             background: white;
-            padding: 30px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            padding: 28px 32px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+            border: 1px solid #e8ebef;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.045);
+        }
+
+        /* Conferma ordine */
+
+        .conferma {
+            text-align: center;
+            padding: 38px 30px;
+            border-top: 4px solid #20a45a;
+        }
+
+        .icona-conferma {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #e5f7ec;
+            color: #16833c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
         }
 
         .conferma h1 {
-            margin-top: 0;
+            margin: 0 0 12px;
             color: #16833c;
+            font-size: 27px;
         }
+
+        .conferma p {
+            color: #5d6875;
+            line-height: 1.7;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .numero-ordine {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 9px 16px;
+            border-radius: 7px;
+            background: #f0f7f2;
+            color: #16833c;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Titoli */
 
         .box h2 {
-            margin-top: 0;
-            font-size: 20px;
+            margin: 0 0 22px;
+            font-size: 19px;
+            color: #202936;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #edf0f3;
         }
 
+        /* Indirizzo */
+
         .indirizzo {
-            line-height: 1.7;
+            line-height: 1.9;
+            margin: 0;
+            color: #536071;
+            font-size: 15px;
+        }
+
+        /* Tabella prodotti */
+
+        .tabella-container {
+            width: 100%;
+            overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 520px;
         }
 
         th,
         td {
-            padding: 11px 8px;
-            border-bottom: 1px solid #e5e5e5;
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f3;
             text-align: left;
+            font-size: 14px;
         }
 
         th {
-            background: #f5f7fa;
+            background: #f6f8fa;
+            color: #566273;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-weight: bold;
+        }
+
+        tbody tr:hover {
+            background: #fafbfd;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .destra {
             text-align: right;
+            white-space: nowrap;
+        }
+
+        /* Totale */
+
+        .riepilogo-totale {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #e9edf1;
         }
 
         .totale {
-            margin-top: 15px;
-            text-align: right;
-            font-size: 22px;
+            margin: 0;
+            font-size: 23px;
             font-weight: bold;
             color: #b12704;
         }
 
+        /* Pulsante */
+
+        .azioni {
+            text-align: center;
+            margin-top: 30px;
+        }
+
         .pulsante {
             display: inline-block;
-            padding: 12px 22px;
+            padding: 14px 28px;
             background: #ffd814;
-            color: #131921;
-            border-radius: 20px;
+            color: #202936;
+            border-radius: 8px;
             font-weight: bold;
+            font-size: 15px;
             text-decoration: none;
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.08);
+            transition: background 0.2s, transform 0.2s;
         }
 
         .pulsante:hover {
             background: #f7ca00;
+            transform: translateY(-2px);
         }
 
-        @media (max-width: 550px) {
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            .barra-superiore {
+                padding: 12px 16px;
+            }
+
+            .logo img {
+                width: 52px;
+                height: 52px;
+            }
+
+            .link-header {
+                gap: 14px;
+            }
+
+            .link-header a {
+                font-size: 12px;
+            }
+
             .pagina {
-                padding: 0 12px;
+                margin: 22px auto;
+                padding: 0 12px 30px;
             }
 
             .box {
-                padding: 18px;
+                padding: 22px 18px;
+                margin-bottom: 16px;
+            }
+
+            .conferma {
+                padding: 30px 18px;
+            }
+
+            .conferma h1 {
+                font-size: 22px;
+            }
+
+            .box h2 {
+                font-size: 17px;
+            }
+
+            .totale {
+                font-size: 20px;
+            }
+
+            .pulsante {
+                width: 100%;
+                text-align: center;
             }
         }
     </style>
@@ -152,18 +304,27 @@
     <main class="pagina">
 
         <section class="box conferma">
+            <div class="icona-conferma">✓</div>
+
             <h1>Grazie per il tuo ordine!</h1>
+
             <p>
-                Il tuo ordine <strong>n. {{ ordine[0] }}</strong> è stato registrato
-                il {{ ordine[9].strftime("%d/%m/%Y alle %H:%M") }}.
+                Il tuo ordine è stato registrato correttamente.<br>
+                Data dell'ordine:
+                <strong>{{ ordine[9].strftime("%d/%m/%Y alle %H:%M") }}</strong>.
                 Pagherai alla consegna.
             </p>
+
+            <div class="numero-ordine">
+                Ordine n. {{ ordine[0] }}
+            </div>
         </section>
 
         <section class="box">
             <h2>Indirizzo di spedizione</h2>
+
             <p class="indirizzo">
-                {{ ordine[1] }} {{ ordine[2] }}<br>
+                <strong>{{ ordine[1] }} {{ ordine[2] }}</strong><br>
                 {{ ordine[3] }}<br>
                 {{ ordine[5] }} {{ ordine[4] }} ({{ ordine[6] }})<br>
                 Tel. {{ ordine[7] }}
@@ -174,41 +335,54 @@
 
             <h2>Prodotti ordinati</h2>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Prodotto</th>
-                        <th class="destra">Quantità</th>
-                        <th class="destra">Prezzo</th>
-                        <th class="destra">Subtotale</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for riga in righe %}
+            <div class="tabella-container">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{ riga[0] }}</td>
-                            <td class="destra">{{ riga[1] }}</td>
-                            <td class="destra">
-                                {{ "%.2f"|format(riga[2])|replace(".", ",") }} €
-                            </td>
-                            <td class="destra">
-                                {{ "%.2f"|format(riga[2] * riga[1])|replace(".", ",") }} €
-                            </td>
+                            <th>Prodotto</th>
+                            <th class="destra">Quantità</th>
+                            <th class="destra">Prezzo</th>
+                            <th class="destra">Subtotale</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
 
-            <p class="totale">
-                Totale: {{ "%.2f"|format(ordine[8])|replace(".", ",") }} €
-            </p>
+                    <tbody>
+                        {% for riga in righe %}
+                            <tr>
+                                <td><strong>{{ riga[0] }}</strong></td>
+
+                                <td class="destra">
+                                    {{ riga[1] }}
+                                </td>
+
+                                <td class="destra">
+                                    {{ "%.2f"|format(riga[2])|replace(".", ",") }} €
+                                </td>
+
+                                <td class="destra">
+                                    <strong>
+                                        {{ "%.2f"|format(riga[2] * riga[1])|replace(".", ",") }} €
+                                    </strong>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="riepilogo-totale">
+                <p class="totale">
+                    Totale: {{ "%.2f"|format(ordine[8])|replace(".", ",") }} €
+                </p>
+            </div>
 
         </section>
 
-        <a href="{{ url_for('dashboard') }}" class="pulsante">
-            Torna al negozio
-        </a>
+        <div class="azioni">
+            <a href="{{ url_for('dashboard') }}" class="pulsante">
+                Torna al negozio
+            </a>
+        </div>
 
     </main>
 

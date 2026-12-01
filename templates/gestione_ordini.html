@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione ordini - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f6fa;
+        }
+
+        .orders-container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .page-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .page-top h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+            color: #172033;
+        }
+
+        .page-top p {
+            margin: 0;
+            color: #778094;
+        }
+
+        .back-link {
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .orders-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .summary-label {
+            color: #7b8495;
+            font-size: 14px;
+        }
+
+        .summary-number {
+            display: block;
+            font-size: 27px;
+            font-weight: 700;
+            color: #172033;
+            margin-top: 5px;
+        }
+
+        .order-card {
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 13px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.04);
+            overflow: hidden;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px 24px;
+            background: #fafbfc;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .order-number {
+            font-size: 19px;
+            font-weight: 700;
+            color: #172033;
+        }
+
+        .order-date {
+            display: block;
+            color: #8992a2;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .order-total {
+            font-size: 21px;
+            font-weight: 700;
+            color: #1769aa;
+        }
+
+        .order-content {
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #202b3c;
+            margin: 0 0 16px;
+        }
+
+        .customer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px 25px;
+        }
+
+        .detail-item {
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            font-size: 12px;
+            color: #929aaa;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .detail-value {
+            color: #263246;
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .order-products {
+            margin-top: 28px;
+        }
+
+        .products-table-wrap {
+            overflow-x: auto;
+            border: 1px solid #edf0f4;
+            border-radius: 9px;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        .products-table th {
+            background: #f7f8fa;
+            color: #7c8698;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            font-weight: 600;
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .products-table td {
+            color: #303b4e;
+            font-size: 14px;
+        }
+
+        .products-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-section {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f7f9fc;
+            border: 1px solid #edf0f4;
+            border-radius: 10px;
+        }
+
+        .status-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .status-title {
+            font-weight: 700;
+            color: #263246;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-preparazione {
+            background: #fff3d6;
+            color: #986500;
+        }
+
+        .status-spedito {
+            background: #dceeff;
+            color: #1769aa;
+        }
+
+        .status-consegnato {
+            background: #dcf7e5;
+            color: #168047;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-form select {
+            min-width: 210px;
+            padding: 11px 13px;
+            border: 1px solid #dce1e9;
+            border-radius: 8px;
+            background: white;
+            color: #263246;
+            font: inherit;
+            outline: none;
+        }
+
+        .status-form select:focus {
+            border-color: #1769aa;
+        }
+
+        .update-button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .update-button:hover {
+            background: #12558c;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-messages p {
+            padding: 13px 16px;
+            background: #e4f6e9;
+            color: #176b36;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            text-align: center;
+            background: white;
+            padding: 65px 20px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty-message h2 {
+            color: #263246;
+            margin-bottom: 8px;
+        }
+
+        .empty-message p {
+            color: #8992a2;
+        }
+
+        @media(max-width: 650px) {
+            .orders-container {
+                padding: 0 13px;
+                margin-top: 22px;
+            }
+
+            .page-top h1 {
+                font-size: 25px;
+            }
+
+            .order-content {
+                padding: 17px;
+            }
+
+            .order-header {
+                padding: 17px;
+            }
+
+            .customer-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .status-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .status-form select,
+            .update-button {
+                width: 100%;
+            }
+
+            .orders-summary {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <a href="{{ url_for('dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='img/logo/images.png') }}"
+             alt="Logo ElectroShop">
+    </a>
+
+    <div class="header-links">
+        <a href="{{ url_for('admin') }}">Gestione prodotti</a>
+        <a href="{{ url_for('logout') }}">Esci</a>
+    </div>
+</header>
+
+<main class="orders-container">
+
+    <div class="page-top">
+        <div>
+            <h1>Gestione ordini</h1>
+            <p>Controlla gli acquisti dei clienti e gestisci le spedizioni.</p>
+        </div>
+
+        <a class="back-link" href="{{ url_for('admin') }}">
+            ← Torna al pannello gestore
+        </a>
+    </div>
+
+    <div class="orders-summary">
+        <div>
+            <span class="summary-label">Ordini ricevuti</span>
+            <span class="summary-number">{{ ordini|length }}</span>
+        </div>
+
+        <div style="font-size: 32px;">📦</div>
+    </div>
+
+    <div class="flash-messages">
+        {% with messaggi = get_flashed_messages() %}
+            {% if messaggi %}
+                {% for messaggio in messaggi %}
+                    <p>{{ messaggio }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% if ordini %}
+
+        {% for ordine in ordini %}
+
+            <article class="order-card">
+
+                <div class="order-header">
+
+                    <div>
+                        <span class="order-number">
+                            Ordine #{{ ordine.id }}
+                        </span>
+
+                        <span class="order-date">
+                            {{ ordine.data.strftime('%d/%m/%Y alle %H:%M') if ordine.data else 'Data non disponibile' }}
+                        </span>
+                    </div>
+
+                    <div class="order-total">
+                        € {{ "%.2f"|format(ordine.totale) }}
+                    </div>
+
+                </div>
+
+                <div class="order-content">
+
+                    <h3 class="section-title">Informazioni cliente</h3>
+
+                    <div class="customer-grid">
+
+                        <div class="detail-item">
+                            <span class="detail-label">Nome completo</span>
+                            <span class="detail-value">
+                                {{ ordine.nome }} {{ ordine.cognome }}
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <span class="detail-value">{{ ordine.email }}</span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Telefono</span>
+                            <span class="detail-value">{{ ordine.telefono }}</span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Indirizzo di consegna</span>
+                            <span class="detail-value">
+                                {{ ordine.indirizzo }}, {{ ordine.citta }}
+                                ({{ ordine.provincia }}) - {{ ordine.cap }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="order-products">
+
+                        <h3 class="section-title">Prodotti acquistati</h3>
+
+                        <div class="products-table-wrap">
+
+                            <table class="products-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Prodotto</th>
+                                        <th>Quantità</th>
+                                        <th>Prezzo unitario</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for prodotto in ordine.prodotti %}
+
+                                        <tr>
+                                            <td><strong>{{ prodotto[0] }}</strong></td>
+                                            <td>{{ prodotto[1] }}</td>
+                                            <td>€ {{ "%.2f"|format(prodotto[2]) }}</td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <div class="status-section">
+
+                        <div class="status-top">
+
+                            <span class="status-title">
+                                Stato della spedizione
+                            </span>
+
+                            <span class="status-badge
+                                {% if ordine.stato == 'Consegnato' %}
+                                    status-consegnato
+                                {% elif ordine.stato == 'Spedito' %}
+                                    status-spedito
+                                {% else %}
+                                    status-preparazione
+                                {% endif %}">
+
+                                {{ ordine.stato }}
+
+                            </span>
+
+                        </div>
+
+                        <form class="status-form"
+                              method="POST"
+                              action="{{ url_for('modifica_stato_ordine', id_ordine=ordine.id) }}">
+
+                            <select name="stato" required>
+
+                                <option value="In preparazione"
+                                    {% if ordine.stato == 'In preparazione' %}selected{% endif %}>
+                                    In preparazione
+                                </option>
+
+                                <option value="Spedito"
+                                    {% if ordine.stato == 'Spedito' %}selected{% endif %}>
+                                    Spedito
+                                </option>
+
+                                <option value="Consegnato"
+                                    {% if ordine.stato == 'Consegnato' %}selected{% endif %}>
+                                    Consegnato
+                                </option>
+
+                            </select>
+
+                            <button class="update-button" type="submit">
+                                Aggiorna stato
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            <div class="empty-icon">📦</div>
+            <h2>Nessun ordine ricevuto</h2>
+            <p>Quando un cliente effettuerà un acquisto, lo troverai qui.</p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
