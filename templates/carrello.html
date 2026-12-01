@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il tuo carrello - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #131921;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superiore {
+            background: #131921;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .link-header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .pagina {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 25px;
+        }
+
+        .messaggio {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #237a36;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .lista,
+        .riepilogo,
+        .carrello-vuoto {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .riga {
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr) auto;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .riga:first-of-type {
+            padding-top: 0;
+        }
+
+        .riga:last-of-type {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .riga img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .nome-prodotto {
+            font-size: 18px;
+            font-weight: bold;
+            color: #131921;
+            text-decoration: none;
+        }
+
+        .nome-prodotto:hover {
+            text-decoration: underline;
+        }
+
+        .prezzo-unitario {
+            color: #555;
+            margin: 6px 0;
+        }
+
+        .avviso {
+            color: #c62828;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .azioni {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .azioni form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 0;
+        }
+
+        .azioni input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .azioni button {
+            padding: 8px 14px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            background: #f7f7f7;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .azioni button:hover {
+            background: #eee;
+        }
+
+        .azioni .rimuovi {
+            color: #c62828;
+        }
+
+        .subtotale {
+            font-size: 20px;
+            font-weight: bold;
+            color: #b12704;
+            white-space: nowrap;
+        }
+
+        .riepilogo h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .totale {
+            font-size: 24px;
+            font-weight: bold;
+            color: #b12704;
+            margin: 15px 0 20px;
+        }
+
+        .pulsante {
+            display: block;
+            text-align: center;
+            padding: 13px;
+            background: #ffd814;
+            color: #131921;
+            border-radius: 20px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .pulsante:hover {
+            background: #f7ca00;
+        }
+
+        .continua {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .continua:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .riga {
+                grid-template-columns: 80px minmax(0, 1fr);
+            }
+
+            .riga img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .subtotale {
+                grid-column: 2;
+            }
+
+            .pagina {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="barra-superiore">
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+
+        <div class="link-header">
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+            <a href="{{ url_for('logout') }}">Esci</a>
+        </div>
+    </header>
+
+    <main class="pagina">
+
+        <h1>Il tuo carrello</h1>
+
+        {% with messaggi = get_flashed_messages() %}
+            {% if messaggi %}
+                {% for messaggio in messaggi %}
+                    <div class="messaggio">{{ messaggio }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if articoli %}
+
+            <div class="layout">
+
+                <section class="lista">
+
+                    {% for articolo in articoli %}
+
+                        <article class="riga">
+
+                            <img
+                                src="{{ url_for('immagine_prodotto', id_prodotto=articolo[0]) }}"
+                                alt="{{ articolo[1] }}"
+                                onerror="this.style.visibility='hidden'"
+                            >
+
+                            <div>
+
+                                <a class="nome-prodotto"
+                                   href="{{ url_for('dettaglio_prodotto', id_prodotto=articolo[0]) }}">
+                                    {{ articolo[1] }}
+                                </a>
+
+                                <p class="prezzo-unitario">
+                                    {{ "%.2f"|format(articolo[2])|replace(".", ",") }} € cad.
+                                </p>
+
+                                {% if articolo[4] < 1 %}
+                                    <p class="avviso">Prodotto esaurito: rimuovilo per continuare.</p>
+                                {% elif articolo[3] > articolo[4] %}
+                                    <p class="avviso">
+                                        Disponibili solo {{ articolo[4] }} pezzi: riduci la quantità.
+                                    </p>
+                                {% endif %}
+
+                                <div class="azioni">
+
+                                    <form method="POST"
+                                          action="{{ url_for('aggiorna_carrello', id_prodotto=articolo[0]) }}">
+                                        <input type="number"
+                                               name="quantita"
+                                               value="{{ articolo[3] }}"
+                                               min="1"
+                                               step="1"
+                                               required>
+                                        <button type="submit">Aggiorna</button>
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('rimuovi_dal_carrello', id_prodotto=articolo[0]) }}">
+                                        <button type="submit" class="rimuovi">Rimuovi</button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                            <div class="subtotale">
+                                {{ "%.2f"|format(articolo[2] * articolo[3])|replace(".", ",") }} €
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </section>
+
+                <aside class="riepilogo">
+
+                    <h2>Riepilogo</h2>
+
+                    <p>Articoli nel carrello: {{ num_carrello }}</p>
+
+                    <p class="totale">
+                        Totale: {{ "%.2f"|format(totale)|replace(".", ",") }} €
+                    </p>
+
+                    <a class="pulsante" href="{{ url_for('checkout') }}">
+                        Procedi all'ordine
+                    </a>
+
+                </aside>
+
+            </div>
+
+        {% else %}
+
+            <div class="carrello-vuoto">
+                <h2>Il tuo carrello è vuoto</h2>
+                <p>Scopri i nostri prodotti e aggiungi quelli che ti interessano.</p>
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('dashboard') }}" class="continua">
+            ← Continua gli acquisti
+        </a>
+
+    </main>
+
+</body>
+</html>

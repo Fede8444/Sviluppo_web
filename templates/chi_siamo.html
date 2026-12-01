@@ -9,48 +9,155 @@
 
     <style>
         .about-container {
-            max-width: 1000px;
-            margin: 50px auto;
-            padding: 30px;
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
         }
 
-        .about-container h1 {
-            color: #131921;
+        .about-header {
+            background: #131921;
+            color: white;
             text-align: center;
-            margin-bottom: 30px;
+            padding: 55px 25px;
+            border-radius: 12px;
+            margin-bottom: 35px;
+        }
+
+        .about-header h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #ffd814;
+        }
+
+        .about-header p {
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 750px;
+            margin: auto;
         }
 
         .about-section {
             background: white;
-            padding: 25px;
-            margin-bottom: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
         .about-section h2 {
             color: #131921;
-            margin-bottom: 15px;
+            font-size: 24px;
+            margin-bottom: 18px;
+            border-left: 5px solid #ffd814;
+            padding-left: 12px;
         }
 
         .about-section p {
             color: #444;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 14px;
+            text-align: justify;
+        }
+
+        .about-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .about-values {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .value-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .value-card h3 {
+            color: #131921;
+            margin-bottom: 12px;
+        }
+
+        .value-card p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .about-contact {
+            background: #f3f3f3;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .about-contact h2 {
+            color: #131921;
+            margin-bottom: 15px;
+        }
+
+        .about-contact p {
+            color: #444;
             line-height: 1.7;
+            margin-bottom: 18px;
         }
 
         .about-button {
             display: inline-block;
             background: #ffd814;
             color: #131921;
-            padding: 12px 20px;
+            padding: 13px 25px;
             border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
-            margin-top: 15px;
+            transition: background 0.2s;
         }
 
         .about-button:hover {
             background: #f7ca00;
+        }
+
+        .footer {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: 40px;
+        }
+
+        .footer h3 {
+            color: #ffd814;
+            font-size: 23px;
+        }
+
+        .footer a {
+            color: #ffd814;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .about-values {
+                grid-template-columns: 1fr;
+            }
+
+            .about-header h1 {
+                font-size: 28px;
+            }
+
+            .about-section {
+                padding: 22px;
+            }
         }
     </style>
 </head>
@@ -67,50 +174,200 @@
                 <a href="{{ url_for('dashboard') }}">Il mio account</a>
             {% else %}
                 <a href="{{ url_for('login') }}">Accedi</a>
+                <a href="{{ url_for('registrati') }}">Registrati</a>
             {% endif %}
         </nav>
     </header>
 
     <main class="about-container">
 
-        <h1>Chi siamo</h1>
+        <section class="about-header">
+            <h1>Chi siamo</h1>
+            <p>
+                Benvenuti su ElectroShop, il punto di riferimento online
+                per chi desidera scoprire il mondo dell'elettronica e
+                della tecnologia. Il nostro obiettivo è rendere
+                l'acquisto di prodotti tecnologici semplice, intuitivo
+                e accessibile.
+            </p>
+        </section>
 
         <section class="about-section">
-            <h2>Benvenuti su ElectroShop</h2>
+            <h2>La nostra storia</h2>
+
             <p>
-                ElectroShop è un negozio online dedicato al mondo
-                dell'elettronica e della tecnologia.
-                Il nostro obiettivo è offrire ai clienti un'esperienza
-                di acquisto semplice e intuitiva, permettendo loro
-                di scoprire e acquistare prodotti tecnologici.
+                ElectroShop nasce con l'idea di creare un negozio online
+                dedicato alla vendita di prodotti elettronici, offrendo
+                agli utenti uno spazio digitale in cui poter consultare
+                diverse categorie di articoli tecnologici.
+            </p>
+
+            <p>
+                In un mondo in cui la tecnologia è diventata parte
+                fondamentale della vita quotidiana, crediamo che sia
+                importante poter trovare facilmente i prodotti più
+                adatti alle proprie esigenze. Per questo motivo,
+                ElectroShop vuole offrire una piattaforma semplice
+                da utilizzare, nella quale ogni cliente possa navigare
+                tra i prodotti e ottenere le informazioni necessarie
+                prima di effettuare un acquisto.
+            </p>
+
+            <p>
+                Il nostro progetto si basa sull'idea di unire praticità,
+                organizzazione e attenzione verso il cliente, mettendo
+                a disposizione un catalogo di prodotti consultabile
+                direttamente online.
             </p>
         </section>
 
         <section class="about-section">
             <h2>La nostra missione</h2>
+
             <p>
-                Vogliamo rendere la tecnologia accessibile a tutti,
-                offrendo un catalogo di prodotti elettronici
-                e un servizio di acquisto pratico e veloce.
-                Ci impegniamo a rendere la navigazione sul nostro
-                sito semplice e piacevole.
+                La missione di ElectroShop è rendere il mondo
+                dell'elettronica più semplice da esplorare e accessibile
+                a tutti. Vogliamo offrire un'esperienza di navigazione
+                chiara e organizzata, permettendo agli utenti di trovare
+                rapidamente ciò che stanno cercando.
+            </p>
+
+            <p>
+                Ci impegniamo a presentare i prodotti in modo ordinato,
+                mostrando informazioni come descrizioni, prezzi,
+                disponibilità e recensioni. Pensiamo che avere accesso
+                a queste informazioni sia fondamentale per permettere
+                ai clienti di valutare con attenzione le diverse
+                possibilità prima di scegliere.
+            </p>
+
+            <p>
+                Il nostro obiettivo è continuare a migliorare la
+                piattaforma, introducendo nuove funzionalità e rendendo
+                l'esperienza d'acquisto sempre più completa.
             </p>
         </section>
 
         <section class="about-section">
-            <h2>Perché scegliere ElectroShop?</h2>
+            <h2>Cosa offriamo</h2>
+
             <p>
-                Il nostro sito permette di consultare i prodotti,
-                visualizzarne le caratteristiche, controllarne
-                la disponibilità e leggere le recensioni degli altri clienti.
+                Su ElectroShop è possibile trovare prodotti appartenenti
+                a diverse categorie del settore tecnologico, tra cui
+                smartphone, computer, articoli per il gaming, dispositivi
+                audio e accessori.
+            </p>
+
+            <p>
+                Ogni prodotto dispone di una propria pagina dedicata,
+                nella quale è possibile consultare le informazioni
+                principali, visualizzare il prezzo, controllare la
+                disponibilità e leggere le recensioni lasciate
+                dagli altri utenti.
+            </p>
+
+            <p>
+                Il catalogo è pensato per permettere una consultazione
+                semplice e veloce, senza dover navigare tra pagine
+                complicate o informazioni difficili da trovare.
             </p>
         </section>
 
         <section class="about-section">
-            <h2>Contattaci</h2>
+            <h2>I nostri valori</h2>
+
             <p>
-                Per informazioni o richieste puoi contattare
+                ElectroShop si basa su alcuni principi fondamentali
+                che guidano lo sviluppo della nostra piattaforma e
+                il rapporto con gli utenti.
+            </p>
+        </section>
+
+        <section class="about-values">
+
+            <div class="value-card">
+                <h3>Affidabilità</h3>
+                <p>
+                    Vogliamo offrire informazioni chiare sui prodotti,
+                    sui prezzi e sulla loro disponibilità, aiutando
+                    gli utenti a effettuare scelte consapevoli.
+                </p>
+            </div>
+
+            <div class="value-card">
+                <h3>Semplicità</h3>
+                <p>
+                    Crediamo che acquistare online debba essere
+                    un'esperienza intuitiva. Per questo puntiamo
+                    su un sito ordinato e facile da utilizzare.
+                </p>
+            </div>
+
+            <div class="value-card">
+                <h3>Attenzione al cliente</h3>
+                <p>
+                    Le esigenze degli utenti sono importanti.
+                    Vogliamo offrire un punto di riferimento
+                    per informazioni, richieste e assistenza.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="about-section">
+            <h2>Un'esperienza d'acquisto semplice</h2>
+
+            <p>
+                Navigare su ElectroShop è semplice: dalla pagina
+                principale è possibile consultare il catalogo,
+                cercare un prodotto specifico e accedere alla sua
+                pagina di dettaglio.
+            </p>
+
+            <p>
+                Ogni scheda prodotto permette di conoscere meglio
+                l'articolo, verificarne il prezzo e la disponibilità.
+                Inoltre, grazie al sistema di recensioni, gli utenti
+                possono condividere la propria esperienza e aiutare
+                gli altri clienti nella scelta.
+            </p>
+
+            <p>
+                Vogliamo che ogni visita sul nostro sito sia
+                un'esperienza piacevole, chiara e senza complicazioni.
+            </p>
+        </section>
+
+        <section class="about-section">
+            <h2>Il nostro impegno per il futuro</h2>
+
+            <p>
+                ElectroShop è un progetto in continua evoluzione.
+                Guardiamo al futuro con l'obiettivo di ampliare
+                il catalogo, migliorare le funzionalità del sito
+                e offrire un'esperienza sempre più completa.
+            </p>
+
+            <p>
+                Vogliamo continuare a sviluppare una piattaforma
+                moderna, accessibile e capace di rispondere alle
+                esigenze di chi cerca prodotti tecnologici online.
+            </p>
+
+            <p>
+                Ogni miglioramento nasce dalla volontà di rendere
+                ElectroShop un ambiente digitale sempre più
+                organizzato e funzionale.
+            </p>
+        </section>
+
+        <section class="about-contact">
+            <h2>Hai bisogno di informazioni?</h2>
+
+            <p>
+                Per domande, informazioni o richieste puoi contattare
                 il nostro servizio di assistenza.
+                Saremo lieti di ricevere il tuo messaggio.
             </p>
 
             <a
@@ -131,4 +388,3 @@
 
 </body>
 </html>
-    

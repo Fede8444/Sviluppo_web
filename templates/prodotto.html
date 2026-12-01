@@ -29,16 +29,29 @@
             align-items: center;
         }
 
+        /* Logo ElectroShop */
         .logo {
-            color: #ffd814;
-            font-size: 25px;
-            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
             text-decoration: none;
         }
 
-        .barra-superiore a:last-child {
+        .logo img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .link-header a {
             color: white;
             text-decoration: none;
+            margin-left: 20px;
         }
 
         .pagina {
@@ -156,6 +169,49 @@
             font-size: 14px;
             color: #555;
             line-height: 1.5;
+        }
+
+        .form-acquisto {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .form-acquisto label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-acquisto input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+        }
+
+        .pulsante-acquista {
+            padding: 12px;
+            background: #ffd814;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .pulsante-acquista:hover {
+            background: #f7ca00;
+        }
+
+        .pulsante-acquista-ora {
+            background: #ffa41c;
+        }
+
+        .pulsante-acquista-ora:hover {
+            background: #fa8900;
         }
 
         .autore {
@@ -321,8 +377,16 @@
 <body>
 
     <header class="barra-superiore">
-        <a href="{{ url_for('dashboard') }}" class="logo">ElectroShop</a>
-        <a href="{{ url_for('logout') }}">Esci</a>
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+        <div class="link-header">
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+            <a href="{{ url_for('logout') }}">Esci</a>
+        </div>
     </header>
 
     <main class="pagina">
@@ -402,6 +466,41 @@
                     <p class="disponibilita disponibile">
                         Disponibilità: {{ prodotto[4] }} pezzi
                     </p>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('aggiungi_al_carrello', id_prodotto=prodotto[0]) }}"
+                        class="form-acquisto"
+                    >
+
+                        <label for="quantita">Quantità</label>
+
+                        <input
+                            type="number"
+                            name="quantita"
+                            id="quantita"
+                            value="1"
+                            min="1"
+                            max="{{ prodotto[4] }}"
+                            step="1"
+                            required
+                        >
+
+                        <button type="submit"
+                                name="azione"
+                                value="carrello"
+                                class="pulsante-acquista">
+                            Aggiungi al carrello
+                        </button>
+
+                        <button type="submit"
+                                name="azione"
+                                value="acquista"
+                                class="pulsante-acquista pulsante-acquista-ora">
+                            Acquista ora
+                        </button>
+
+                    </form>
                 {% else %}
                     <p class="disponibilita esaurito">
                         Prodotto esaurito

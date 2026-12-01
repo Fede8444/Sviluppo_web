@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condizioni di vendita - ElectroShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .legal-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .legal-header {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .legal-header h1 {
+            color: #ffd814;
+            margin-bottom: 12px;
+        }
+
+        .legal-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .legal-section h2 {
+            color: #131921;
+            border-left: 5px solid #ffd814;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        .legal-section p,
+        .legal-section li {
+            color: #444;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .legal-section ul {
+            padding-left: 25px;
+        }
+
+        .legal-date {
+            color: #777;
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+        .footer {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: 40px;
+        }
+
+        .footer h3 {
+            color: #ffd814;
+        }
+
+        .footer a {
+            color: #ffd814;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .legal-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="{{ url_for('home') }}" class="logo">Electro<span>Shop</span></a>
+
+        <nav class="header-links">
+            <a href="{{ url_for('home') }}">Negozio</a>
+
+            {% if session.get('token') %}
+                <a href="{{ url_for('dashboard') }}">Il mio account</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Accedi</a>
+                <a href="{{ url_for('registrati') }}">Registrati</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="legal-container">
+
+        <section class="legal-header">
+            <h1>Condizioni di vendita</h1>
+            <p>
+                Informazioni e condizioni relative all'utilizzo
+                del negozio online ElectroShop.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>1. Informazioni generali</h2>
+            <p>
+                Benvenuti su ElectroShop. Le presenti condizioni
+                descrivono le regole generali di utilizzo della
+                piattaforma e le informazioni relative alla
+                consultazione dei prodotti presenti nel catalogo.
+            </p>
+            <p>
+                Accedendo al sito, l'utente dichiara di utilizzare
+                la piattaforma nel rispetto delle presenti condizioni
+                e della normativa applicabile.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Prodotti e descrizioni</h2>
+            <p>
+                ElectroShop mette a disposizione un catalogo di
+                prodotti appartenenti a diverse categorie del settore
+                elettronico, tra cui smartphone, computer, gaming,
+                audio e accessori.
+            </p>
+            <p>
+                Per ogni prodotto vengono mostrate informazioni
+                come nome, descrizione, prezzo e disponibilità.
+                Ci impegniamo a presentare tali informazioni in modo
+                chiaro e comprensibile.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Prezzi e disponibilità</h2>
+            <p>
+                I prezzi dei prodotti vengono visualizzati nelle
+                rispettive schede. La disponibilità indicata sul sito
+                può variare in base alle informazioni presenti
+                nel catalogo.
+            </p>
+            <p>
+                Prima di un eventuale acquisto, l'utente deve
+                verificare le informazioni aggiornate relative
+                al prodotto scelto.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Ordini e pagamenti</h2>
+            <p>
+                Le modalità di acquisto e di pagamento, ove previste,
+                devono essere comunicate chiaramente all'utente
+                prima della conferma dell'ordine.
+            </p>
+            <p>
+                Eventuali modalità di pagamento, costi aggiuntivi
+                e condizioni di conferma dell'ordine devono essere
+                specificati nella procedura di acquisto.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. Spedizioni e consegne</h2>
+            <p>
+                Le informazioni relative a spedizioni, costi,
+                tempi di consegna e modalità di ricezione dei prodotti
+                devono essere comunicate prima della conclusione
+                dell'acquisto.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Resi e rimborsi</h2>
+            <p>
+                Per gli acquisti effettuati da consumatori si applicano
+                le disposizioni previste dalla normativa vigente,
+                compreso il diritto di recesso quando previsto.
+            </p>
+            <p>
+                Le modalità, i termini e le eventuali eccezioni
+                devono essere comunicati al cliente prima
+                della conclusione del contratto.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>7. Recensioni</h2>
+            <p>
+                Gli utenti possono condividere la propria esperienza
+                attraverso le recensioni dei prodotti, quando
+                la funzionalità è disponibile.
+            </p>
+            <p>
+                Le recensioni devono essere pertinenti, rispettose
+                e non devono contenere contenuti offensivi,
+                illeciti o ingannevoli.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>8. Assistenza clienti</h2>
+            <p>
+                Per informazioni, richieste o segnalazioni è possibile
+                contattare il servizio di assistenza ElectroShop
+                tramite l'indirizzo:
+            </p>
+            <p>
+                <strong>electroshop.assistenza@gmail.com</strong>
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>9. Modifiche alle condizioni</h2>
+            <p>
+                ElectroShop si riserva di aggiornare le presenti
+                condizioni quando necessario. Le eventuali modifiche
+                saranno pubblicate su questa pagina.
+            </p>
+        </section>
+
+        <p class="legal-date">
+            Ultimo aggiornamento: 25 novembre 2026
+        </p>
+
+    </main>
+
+    <footer class="footer">
+        <h3>ElectroShop</h3>
+        <p>© 2026 ElectroShop - Tutti i diritti riservati</p>
+    </footer>
+
+</body>
+</html>

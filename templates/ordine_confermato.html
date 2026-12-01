@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordine confermato - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #131921;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superiore {
+            background: #131921;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .link-header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .pagina {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 0 25px;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .conferma h1 {
+            margin-top: 0;
+            color: #16833c;
+        }
+
+        .box h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .indirizzo {
+            line-height: 1.7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 8px;
+            border-bottom: 1px solid #e5e5e5;
+            text-align: left;
+        }
+
+        th {
+            background: #f5f7fa;
+        }
+
+        .destra {
+            text-align: right;
+        }
+
+        .totale {
+            margin-top: 15px;
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            color: #b12704;
+        }
+
+        .pulsante {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #ffd814;
+            color: #131921;
+            border-radius: 20px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .pulsante:hover {
+            background: #f7ca00;
+        }
+
+        @media (max-width: 550px) {
+            .pagina {
+                padding: 0 12px;
+            }
+
+            .box {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="barra-superiore">
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+
+        <div class="link-header">
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+            <a href="{{ url_for('logout') }}">Esci</a>
+        </div>
+    </header>
+
+    <main class="pagina">
+
+        <section class="box conferma">
+            <h1>Grazie per il tuo ordine!</h1>
+            <p>
+                Il tuo ordine <strong>n. {{ ordine[0] }}</strong> è stato registrato
+                il {{ ordine[9].strftime("%d/%m/%Y alle %H:%M") }}.
+                Pagherai alla consegna.
+            </p>
+        </section>
+
+        <section class="box">
+            <h2>Indirizzo di spedizione</h2>
+            <p class="indirizzo">
+                {{ ordine[1] }} {{ ordine[2] }}<br>
+                {{ ordine[3] }}<br>
+                {{ ordine[5] }} {{ ordine[4] }} ({{ ordine[6] }})<br>
+                Tel. {{ ordine[7] }}
+            </p>
+        </section>
+
+        <section class="box">
+
+            <h2>Prodotti ordinati</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Prodotto</th>
+                        <th class="destra">Quantità</th>
+                        <th class="destra">Prezzo</th>
+                        <th class="destra">Subtotale</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for riga in righe %}
+                        <tr>
+                            <td>{{ riga[0] }}</td>
+                            <td class="destra">{{ riga[1] }}</td>
+                            <td class="destra">
+                                {{ "%.2f"|format(riga[2])|replace(".", ",") }} €
+                            </td>
+                            <td class="destra">
+                                {{ "%.2f"|format(riga[2] * riga[1])|replace(".", ",") }} €
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="totale">
+                Totale: {{ "%.2f"|format(ordine[8])|replace(".", ",") }} €
+            </p>
+
+        </section>
+
+        <a href="{{ url_for('dashboard') }}" class="pulsante">
+            Torna al negozio
+        </a>
+
+    </main>
+
+</body>
+</html>

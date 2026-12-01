@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy e cookie - ElectroShop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .legal-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .legal-header {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .legal-header h1 {
+            color: #ffd814;
+            margin-bottom: 12px;
+        }
+
+        .legal-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .legal-section h2 {
+            color: #131921;
+            border-left: 5px solid #ffd814;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        .legal-section p,
+        .legal-section li {
+            color: #444;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .legal-section ul {
+            padding-left: 25px;
+        }
+
+        .legal-date {
+            color: #777;
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+        .footer {
+            background: #131921;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: 40px;
+        }
+
+        .footer h3 {
+            color: #ffd814;
+        }
+
+        .footer a {
+            color: #ffd814;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .legal-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="{{ url_for('home') }}" class="logo">Electro<span>Shop</span></a>
+
+        <nav class="header-links">
+            <a href="{{ url_for('home') }}">Negozio</a>
+
+            {% if session.get('token') %}
+                <a href="{{ url_for('dashboard') }}">Il mio account</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Accedi</a>
+                <a href="{{ url_for('registrati') }}">Registrati</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="legal-container">
+
+        <section class="legal-header">
+            <h1>Privacy e cookie</h1>
+            <p>
+                Informazioni sul trattamento dei dati personali
+                e sull'utilizzo dei cookie durante la navigazione
+                su ElectroShop.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>1. Introduzione</h2>
+            <p>
+                La presente informativa descrive in che modo
+                ElectroShop raccoglie e utilizza i dati personali
+                degli utenti che visitano il sito o utilizzano
+                le sue funzionalità.
+            </p>
+            <p>
+                Il trattamento dei dati personali avviene nel rispetto
+                del Regolamento Europeo 2016/679 (GDPR) e della
+                normativa applicabile in materia di protezione
+                dei dati personali.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Quali dati raccogliamo</h2>
+            <p>
+                Durante l'utilizzo di ElectroShop possono essere
+                trattate diverse categorie di dati personali,
+                in base alle funzionalità utilizzate dall'utente:
+            </p>
+            <ul>
+                <li>
+                    Dati identificativi, come il nome utente
+                    o l'indirizzo email utilizzato per la registrazione.
+                </li>
+                <li>
+                    Dati relativi all'account, necessari per
+                    consentire l'accesso alle funzionalità del sito.
+                </li>
+                <li>
+                    Dati relativi alle recensioni pubblicate
+                    dagli utenti sui prodotti.
+                </li>
+                <li>
+                    Dati tecnici necessari al funzionamento
+                    del sito e alla gestione delle sessioni.
+                </li>
+                <li>
+                    Informazioni contenute nei messaggi inviati
+                    volontariamente all'assistenza.
+                </li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Finalità del trattamento</h2>
+            <p>
+                I dati personali vengono utilizzati esclusivamente
+                per finalità collegate al funzionamento della
+                piattaforma e alle funzionalità richieste dagli utenti.
+            </p>
+            <ul>
+                <li>Creazione e gestione degli account.</li>
+                <li>Autenticazione e accesso al proprio account.</li>
+                <li>Verifica dell'indirizzo email.</li>
+                <li>Gestione delle procedure di recupero password.</li>
+                <li>Pubblicazione e gestione delle recensioni.</li>
+                <li>Gestione delle richieste di assistenza.</li>
+                <li>Protezione e sicurezza della piattaforma.</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Protezione delle password</h2>
+            <p>
+                Le password degli utenti non vengono memorizzate
+                direttamente in chiaro. Il progetto utilizza
+                un sistema di trasformazione tramite algoritmo
+                SHA-256 prima della loro memorizzazione.
+            </p>
+            <p>
+                Questo procedimento permette di non conservare
+                la password originale nel database. Tuttavia,
+                SHA-256 da solo non è considerato un sistema
+                adeguato per la protezione delle password
+                in un servizio reale: è preferibile utilizzare
+                algoritmi specifici come Argon2id o bcrypt.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. Conservazione dei dati</h2>
+            <p>
+                I dati personali vengono conservati per il tempo
+                necessario a raggiungere le finalità per cui
+                sono stati raccolti, nel rispetto degli obblighi
+                previsti dalla normativa applicabile.
+            </p>
+            <p>
+                I periodi di conservazione devono essere definiti
+                in base alla tipologia di dato e alle effettive
+                necessità del servizio.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Comunicazione dei dati</h2>
+            <p>
+                I dati personali non vengono venduti a terzi.
+                Possono essere trattati dai soggetti tecnici
+                necessari al funzionamento del servizio, come
+                i fornitori di hosting, database e posta elettronica,
+                nei limiti delle rispettive attività.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>7. Cookie e sessioni</h2>
+            <p>
+                ElectroShop può utilizzare cookie tecnici
+                necessari al funzionamento del sito.
+            </p>
+            <p>
+                In particolare, possono essere utilizzati cookie
+                di sessione per mantenere l'accesso dell'utente
+                e consentire il funzionamento delle aree riservate.
+            </p>
+            <p>
+                Questi strumenti permettono al sito di riconoscere
+                la sessione dell'utente durante la navigazione.
+            </p>
+            <p>
+                L'eventuale utilizzo di cookie di profilazione,
+                pubblicitari o di analisi non strettamente necessari
+                richiede una gestione conforme alla normativa,
+                compresa la raccolta del consenso quando previsto.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>8. Diritti degli utenti</h2>
+            <p>
+                In base al GDPR, gli utenti possono esercitare,
+                nei casi previsti dalla legge, diversi diritti
+                relativi ai propri dati personali:
+            </p>
+            <ul>
+                <li>Richiedere l'accesso ai propri dati.</li>
+                <li>Chiedere la rettifica di dati inesatti.</li>
+                <li>Richiedere la cancellazione dei dati.</li>
+                <li>Chiedere la limitazione del trattamento.</li>
+                <li>Opporsi al trattamento nei casi previsti.</li>
+                <li>Richiedere la portabilità dei dati, quando applicabile.</li>
+                <li>Presentare un reclamo al Garante per la protezione dei dati personali.</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>9. Sicurezza dei dati</h2>
+            <p>
+                ElectroShop adotta misure tecniche e organizzative
+                per proteggere le informazioni degli utenti
+                da accessi non autorizzati, perdita o utilizzo
+                improprio.
+            </p>
+            <p>
+                La sicurezza dei dati rappresenta un aspetto
+                importante nella gestione e nello sviluppo
+                della piattaforma.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>10. Contatti</h2>
+            <p>
+                Per domande relative alla privacy o al trattamento
+                dei dati personali è possibile contattare:
+            </p>
+            <p>
+                <strong>electroshop.assistenza@gmail.com</strong>
+            </p>
+        </section>
+
+        <p class="legal-date">
+            Ultimo aggiornamento: 25 novembre 2026
+        </p>
+
+    </main>
+
+    <footer class="footer">
+        <h3>ElectroShop</h3>
+        <p>© 2026 ElectroShop - Tutti i diritti riservati</p>
+    </footer>
+
+</body>
+</html>

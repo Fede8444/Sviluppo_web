@@ -50,6 +50,7 @@
         }
 
         .admin-form input,
+        .admin-form select,
         .admin-form textarea {
             width: 100%;
             padding: 11px;
@@ -171,10 +172,13 @@
 <body>
 
 <header class="header">
-    <div class="logo">ElectroShop</div>
+    <a href="{{ url_for('dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='img/logo/images.png') }}"
+             alt="Logo ElectroShop">
+    </a>
 
     <div class="header-links">
-        <a href="{{ url_for('home') }}">Vai al negozio</a>
+        <a href="{{ url_for('dashboard') }}">Vai al negozio</a>
         <a href="{{ url_for('logout') }}">Esci</a>
     </div>
 </header>
@@ -187,7 +191,7 @@
             <p>Gestisci i prodotti del tuo negozio elettronico.</p>
         </div>
 
-        <a class="back-link" href="{{ url_for('home') }}">
+        <a class="back-link" href="{{ url_for('dashboard') }}">
             ← Torna al negozio
         </a>
     </div>
@@ -240,6 +244,16 @@
             </label>
 
             <label>
+                Categoria
+                <select name="categoria">
+                    <option value="">Nessuna categoria</option>
+                    {% for slug, nome in categorie %}
+                        <option value="{{ slug }}">{{ nome }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="full">
                 Immagine del prodotto
                 <input type="file"
                        name="immagine"
@@ -279,6 +293,7 @@
                             <th>Nome</th>
                             <th>Prezzo</th>
                             <th>Quantità</th>
+                            <th>Categoria</th>
                             <th>Azioni</th>
                         </tr>
                     </thead>
@@ -311,6 +326,10 @@
 
                                 <td>
                                     {{ prodotto[4] }}
+                                </td>
+
+                                <td>
+                                    {{ categorie_nomi.get(prodotto[5], '—') }}
                                 </td>
 
                                 <td>

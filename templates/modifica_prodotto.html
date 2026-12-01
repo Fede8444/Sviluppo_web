@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifica prodotto - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .contenitore {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #131921;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #ff9900;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e68a00;
+        }
+
+        .indietro {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #131921;
+        }
+
+        .immagine-box {
+            margin-top: 15px;
+            padding: 15px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .immagine-box img {
+            max-width: 220px;
+            max-height: 220px;
+            object-fit: contain;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .file-label {
+            display: inline-block;
+            background: #131921;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .file-label:hover {
+            background: #293747;
+        }
+
+        #immagine_file {
+            display: none;
+        }
+
+        .nome-file {
+            display: block;
+            margin-top: 10px;
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenitore">
+
+    <h1>Modifica prodotto</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>
+            Categoria
+            <select name="categoria">
+                <option value="">Nessuna categoria</option>
+                {% for slug, nome in categorie %}
+                    <option value="{{ slug }}" {{ 'selected' if prodotto[5] == slug }}>
+                        {{ nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Nome prodotto</label>
+        <input type="text" name="nome" value="{{ prodotto[1] }}" required>
+
+        <label>Descrizione</label>
+        <textarea name="descrizione" required>{{ prodotto[2] }}</textarea>
+
+        <label>Prezzo (€)</label>
+        <input type="number" name="prezzo" step="0.01" min="0"
+               value="{{ prodotto[3] }}" required>
+
+        <label>Quantità disponibile</label>
+        <input type="number" name="quantita" min="0"
+               value="{{ prodotto[4] }}" required>
+
+        <label>Immagine prodotto</label>
+
+        <div class="immagine-box">
+
+            <p>Immagine attuale o nuova anteprima</p>
+
+            <img id="anteprima"
+                 src="{{ url_for('static', filename=prodotto[5]) if prodotto[5] else '' }}"
+                 alt="Anteprima prodotto"
+                 style="{{ 'display:block;' if prodotto[5] else 'display:none;' }}">
+
+            <br>
+
+            <label for="immagine_file" class="file-label">
+                Scegli immagine dal PC
+            </label>
+
+            <input type="file"
+                   name="immagine_file"
+                   id="immagine_file"
+                   accept="image/png, image/jpeg, image/webp, image/gif">
+
+            <span class="nome-file" id="nome-file">
+                Nessuna nuova immagine selezionata
+            </span>
+
+        </div>
+
+        <button type="submit">Salva modifiche</button>
+
+    </form>
+
+    <a class="indietro" href="{{ url_for('admin') }}">
+        Torna all'area amministratore
+    </a>
+
+</div>
+
+<script>
+    document.getElementById("immagine_file").addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        if (file) {
+            const anteprima = document.getElementById("anteprima");
+
+            anteprima.src = URL.createObjectURL(file);
+            anteprima.style.display = "block";
+
+            document.getElementById("nome-file").textContent = file.name;
+        }
+
+    });
+</script>
+
+</body>
+</html>

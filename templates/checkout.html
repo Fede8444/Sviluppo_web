@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completa l'ordine - ElectroShop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #131921;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superiore {
+            background: #131921;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .link-header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .pagina {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 25px;
+        }
+
+        .errore {
+            padding: 12px;
+            background: #fdecea;
+            color: #b71c1c;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .messaggio {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #237a36;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .box h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .form-dati {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .form-dati label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-dati .intero {
+            grid-column: 1 / -1;
+        }
+
+        .form-dati input {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        .pagamento {
+            margin-top: 20px;
+            padding: 14px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .conferma {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #ffd814;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .conferma:hover {
+            background: #f7ca00;
+        }
+
+        .riga-riepilogo {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .totale {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #b12704;
+        }
+
+        .indietro {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .indietro:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .form-dati {
+                grid-template-columns: 1fr;
+            }
+
+            .form-dati .intero {
+                grid-column: auto;
+            }
+
+            .pagina {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="barra-superiore">
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+
+        <div class="link-header">
+            <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+            <a href="{{ url_for('logout') }}">Esci</a>
+        </div>
+    </header>
+
+    <main class="pagina">
+
+        <h1>Completa il tuo ordine</h1>
+
+        {% with messaggi = get_flashed_messages() %}
+            {% if messaggi %}
+                {% for messaggio in messaggi %}
+                    <div class="messaggio">{{ messaggio }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if errore %}
+            <div class="errore">{{ errore }}</div>
+        {% endif %}
+
+        <div class="layout">
+
+            <section class="box">
+
+                <h2>Dati per la spedizione</h2>
+
+                <form method="POST" action="{{ url_for('checkout') }}">
+
+                    <div class="form-dati">
+
+                        <label>
+                            Nome *
+                            <input type="text"
+                                   name="nome"
+                                   maxlength="100"
+                                   value="{{ dati.get('nome', '') }}"
+                                   required>
+                        </label>
+
+                        <label>
+                            Cognome *
+                            <input type="text"
+                                   name="cognome"
+                                   maxlength="100"
+                                   value="{{ dati.get('cognome', '') }}"
+                                   required>
+                        </label>
+
+                        <label class="intero">
+                            Indirizzo (via e numero civico) *
+                            <input type="text"
+                                   name="indirizzo"
+                                   maxlength="200"
+                                   value="{{ dati.get('indirizzo', '') }}"
+                                   required>
+                        </label>
+
+                        <label>
+                            Città *
+                            <input type="text"
+                                   name="citta"
+                                   maxlength="100"
+                                   value="{{ dati.get('citta', '') }}"
+                                   required>
+                        </label>
+
+                        <label>
+                            CAP *
+                            <input type="text"
+                                   name="cap"
+                                   maxlength="5"
+                                   pattern="[0-9]{5}"
+                                   inputmode="numeric"
+                                   value="{{ dati.get('cap', '') }}"
+                                   required>
+                        </label>
+
+                        <label>
+                            Provincia (sigla) *
+                            <input type="text"
+                                   name="provincia"
+                                   maxlength="2"
+                                   pattern="[A-Za-z]{2}"
+                                   placeholder="es. NA"
+                                   value="{{ dati.get('provincia', '') }}"
+                                   required>
+                        </label>
+
+                        <label>
+                            Telefono *
+                            <input type="tel"
+                                   name="telefono"
+                                   maxlength="30"
+                                   value="{{ dati.get('telefono', '') }}"
+                                   required>
+                        </label>
+
+                    </div>
+
+                    <div class="pagamento">
+                        <strong>Pagamento:</strong> alla consegna.
+                        Non ti chiediamo nessun dato di pagamento.
+                    </div>
+
+                    <button type="submit" class="conferma">
+                        Conferma ordine
+                    </button>
+
+                </form>
+
+            </section>
+
+            <aside class="box">
+
+                <h2>Riepilogo ordine</h2>
+
+                {% for articolo in articoli %}
+                    <div class="riga-riepilogo">
+                        <span>{{ articolo[3] }} × {{ articolo[1] }}</span>
+                        <span>{{ "%.2f"|format(articolo[2] * articolo[3])|replace(".", ",") }} €</span>
+                    </div>
+                {% endfor %}
+
+                <div class="totale">
+                    <span>Totale</span>
+                    <span>{{ "%.2f"|format(totale)|replace(".", ",") }} €</span>
+                </div>
+
+                <a href="{{ url_for('carrello') }}" class="indietro">
+                    ← Modifica il carrello
+                </a>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

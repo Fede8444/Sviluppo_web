@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, Response
 from functools import wraps
 import secrets
@@ -9,6 +8,7 @@ import mysql.connector
 import smtplib
 from email.message import EmailMessage
 from datetime import datetime, timedelta
+from decimal import Decimal
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
@@ -16,14 +16,29 @@ app.secret_key = secrets.token_hex(32)
 
 def connetti_db():
     return mysql.connector.connect(
-        host="10.10.0.10",
-        user="vecchia.federico",
-        password=password.password,
+        host="localhost",
+        user="root",
+        password="",
         database="fvecchia"
     )
 
 
 token_validi = set()
+
+CATEGORIE = [
+    ("smartphone", "Smartphone"),
+    ("computer", "Computer"),
+    ("gaming", "Gaming"),
+    ("audio", "Audio"),
+    ("accessori", "Accessori")
+]
+
+CATEGORIE_NOMI = dict(CATEGORIE)
+
+
+@app.context_processor
+def dati_categorie():
+    return {"categorie": CATEGORIE, "categorie_nomi": CATEGORIE_NOMI}
 
 
 @app.before_request
@@ -49,9 +64,13 @@ def controllo_accesso():
         return redirect(url_for("password_dimenticata"))
 
     if endpoint == "rinvia_codice":
-        if session.get("email_da_verificare"):
+        if (
+            session.get("email_da_verificare")
+            or session.get("login_da_verificare")
+            or session.get("password_da_reimpostare")
+        ):
             return
-        return redirect(url_for("registrati"))
+        return redirect(url_for("login"))
 
     token = session.get("token")
 
@@ -127,48 +146,11 @@ def admin_required(f):
             conn.close()
 
         if risultato is None or risultato[0] != "gestore":
-            return redirect(url_for("home"))
+            return redirect(url_for("dashboard"))
 
         return f(*args, **kwargs)
 
     return decoratore
-
-
-@app.route("/")
-@login_required
-def home():
-
-    conn = connetti_db()
-    cursor = conn.cursor()
-
-    ricerca = request.args.get("q", "").strip()
-
-    try:
-
-        if ricerca:
-
-            cursor.execute("""
-                SELECT id_prodotto, nome, descrizione, prezzo, quantita
-                FROM prodotti
-                WHERE nome LIKE %s OR descrizione LIKE %s
-                ORDER BY id_prodotto DESC
-            """, ("%" + ricerca + "%", "%" + ricerca + "%"))
-
-        else:
-
-            cursor.execute("""
-                SELECT id_prodotto, nome, descrizione, prezzo, quantita
-                FROM prodotti
-                ORDER BY id_prodotto DESC
-            """)
-
-        prodotti = cursor.fetchall()
-
-    finally:
-        cursor.close()
-        conn.close()
-
-    return render_template("negozio.html", prodotti=prodotti)
 
 
 @app.route("/registrati", methods=["GET", "POST"])
@@ -538,34 +520,71 @@ def reimposta_password():
 @app.route("/rinvia-codice", methods=["POST"])
 def rinvia_codice():
 
-    username = session.get("email_da_verificare")
+    email = session.get("email_da_verificare")
+    id_persona_login = session.get("login_da_verificare")
+    id_persona_reset = session.get("password_da_reimpostare")
 
-    if not username:
-        return redirect(url_for("registrati"))
+    if not email and not id_persona_login and not id_persona_reset:
+        return redirect(url_for("login"))
 
     codice = genera_codice()
     scadenza = datetime.now() + timedelta(minutes=10)
+
+    destinatario = None
+    aggiornato = 0
 
     conn = connetti_db()
     cursor = conn.cursor()
 
     try:
 
-        cursor.execute("""
-            UPDATE persone
-            SET codice_verifica = %s,
-                scadenza_codice = %s
-            WHERE username = %s AND verificato = 0
-        """, (codice, scadenza, username))
+        if email:
+
+            # Registrazione: account non ancora verificato
+            destinatario = email
+
+            cursor.execute("""
+                UPDATE persone
+                SET codice_verifica = %s,
+                    scadenza_codice = %s
+                WHERE username = %s AND verificato = 0
+            """, (codice, scadenza, email))
+
+            aggiornato = cursor.rowcount
+
+        else:
+
+            # Login o reset password: account già verificato
+            id_persona = id_persona_login or id_persona_reset
+
+            cursor.execute("""
+                SELECT username
+                FROM persone
+                WHERE id_persona = %s AND verificato = 1
+            """, (id_persona,))
+
+            persona = cursor.fetchone()
+
+            if persona is not None:
+
+                destinatario = persona[0]
+
+                cursor.execute("""
+                    UPDATE persone
+                    SET codice_verifica = %s,
+                        scadenza_codice = %s
+                    WHERE id_persona = %s
+                """, (codice, scadenza, id_persona))
+
+                aggiornato = cursor.rowcount
 
         conn.commit()
-        aggiornato = cursor.rowcount
 
     finally:
         cursor.close()
         conn.close()
 
-    if aggiornato == 0:
+    if aggiornato == 0 or destinatario is None:
 
         return render_template(
             "verifica.html",
@@ -575,9 +594,10 @@ def rinvia_codice():
     try:
 
         invia_email(
-            username,
+            destinatario,
             "Nuovo codice di verifica",
-            "Il tuo nuovo codice è: " + codice
+            "Il tuo nuovo codice è: " + codice +
+            "\n\nIl codice scade dopo 10 minuti."
         )
 
         flash("Nuovo codice inviato!")
@@ -694,20 +714,107 @@ def login():
     return render_template("login.html", errore=errore)
 
 
+@app.route("/")
+def home():
+    return redirect(url_for("dashboard", **request.args))
+
+
+def leggi_prezzo(valore):
+
+    valore = valore.strip().replace(",", ".")
+
+    if not valore:
+        return None
+
+    try:
+        numero = float(valore)
+    except ValueError:
+        return None
+
+    if 0 <= numero < 10**9:
+        return numero
+
+    return None
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
+
+    ricerca = request.args.get("q", "").strip()
+    solo_disponibili = request.args.get("disponibili") == "1"
+    ordine = request.args.get("ordine", "recenti")
+    categoria = request.args.get("categoria", "")
+
+    if categoria not in CATEGORIE_NOMI:
+        categoria = ""
+
+    prezzo_min_txt = request.args.get("prezzo_min", "").strip()
+    prezzo_max_txt = request.args.get("prezzo_max", "").strip()
+
+    prezzo_min = leggi_prezzo(prezzo_min_txt)
+    prezzo_max = leggi_prezzo(prezzo_max_txt)
+
+    if prezzo_min is None:
+        prezzo_min_txt = ""
+
+    if prezzo_max is None:
+        prezzo_max_txt = ""
+
+    # Se minimo e massimo sono invertiti, li scambio
+    if prezzo_min is not None and prezzo_max is not None and prezzo_min > prezzo_max:
+        prezzo_min, prezzo_max = prezzo_max, prezzo_min
+        prezzo_min_txt, prezzo_max_txt = prezzo_max_txt, prezzo_min_txt
+
+    ordinamenti = {
+        "recenti": "id_prodotto DESC",
+        "prezzo_asc": "prezzo ASC, id_prodotto DESC",
+        "prezzo_desc": "prezzo DESC, id_prodotto DESC",
+        "nome": "nome ASC, id_prodotto DESC"
+    }
+
+    if ordine not in ordinamenti:
+        ordine = "recenti"
+
+    condizioni = []
+    parametri = []
+
+    if ricerca:
+        condizioni.append("(nome LIKE %s OR descrizione LIKE %s)")
+        parametri.append("%" + ricerca + "%")
+        parametri.append("%" + ricerca + "%")
+
+    if prezzo_min is not None:
+        condizioni.append("prezzo >= %s")
+        parametri.append(prezzo_min)
+
+    if prezzo_max is not None:
+        condizioni.append("prezzo <= %s")
+        parametri.append(prezzo_max)
+
+    if solo_disponibili:
+        condizioni.append("quantita > 0")
+
+    if categoria:
+        condizioni.append("categoria = %s")
+        parametri.append(categoria)
+
+    query = """
+        SELECT id_prodotto, nome, descrizione, prezzo, quantita
+        FROM prodotti
+    """
+
+    if condizioni:
+        query += " WHERE " + " AND ".join(condizioni)
+
+    query += " ORDER BY " + ordinamenti[ordine]
 
     conn = connetti_db()
     cursor = conn.cursor()
 
     try:
 
-        cursor.execute("""
-            SELECT id_prodotto, nome, descrizione, prezzo, quantita
-            FROM prodotti
-            ORDER BY id_prodotto DESC
-        """)
+        cursor.execute(query, tuple(parametri))
 
         prodotti = cursor.fetchall()
 
@@ -715,7 +822,28 @@ def dashboard():
         cursor.close()
         conn.close()
 
-    return render_template("negozio.html", prodotti=prodotti)
+    filtri = {
+        "q": ricerca,
+        "prezzo_min": prezzo_min_txt,
+        "prezzo_max": prezzo_max_txt,
+        "disponibili": solo_disponibili,
+        "ordine": ordine,
+        "categoria": categoria
+    }
+
+    filtri_attivi = (
+        prezzo_min is not None
+        or prezzo_max is not None
+        or solo_disponibili
+        or ordine != "recenti"
+    )
+
+    return render_template(
+        "negozio.html",
+        prodotti=prodotti,
+        filtri=filtri,
+        filtri_attivi=filtri_attivi
+    )
 
 
 @app.route("/prodotto/<int:id_prodotto>")
@@ -854,6 +982,388 @@ def aggiungi_recensione(id_prodotto):
     return redirect(url_for("dettaglio_prodotto", id_prodotto=id_prodotto))
 
 
+def leggi_carrello(cursor, id_persona):
+
+    cursor.execute("""
+        SELECT c.id_prodotto, p.nome, p.prezzo, c.quantita, p.quantita
+        FROM carrello c
+        JOIN prodotti p ON c.id_prodotto = p.id_prodotto
+        WHERE c.id_persona = %s
+        ORDER BY c.id_carrello DESC
+    """, (id_persona,))
+
+    return cursor.fetchall()
+
+
+def calcola_totale(articoli):
+
+    return sum(
+        (Decimal(str(a[2])) * a[3] for a in articoli),
+        Decimal("0")
+    )
+
+
+@app.context_processor
+def dati_carrello():
+
+    id_persona = session.get("id_persona")
+
+    if not id_persona or session.get("token") not in token_validi:
+        return {"num_carrello": 0}
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT COALESCE(SUM(quantita), 0)
+            FROM carrello
+            WHERE id_persona = %s
+        """, (id_persona,))
+
+        totale = cursor.fetchone()[0]
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return {"num_carrello": int(totale)}
+
+
+@app.route("/carrello")
+@login_required
+def carrello():
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        articoli = leggi_carrello(cursor, session["id_persona"])
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "carrello.html",
+        articoli=articoli,
+        totale=calcola_totale(articoli)
+    )
+
+
+@app.route("/carrello/aggiungi/<int:id_prodotto>", methods=["POST"])
+@login_required
+def aggiungi_al_carrello(id_prodotto):
+
+    try:
+        quantita = int(request.form.get("quantita", "1"))
+
+        if quantita < 1:
+            raise ValueError
+
+    except ValueError:
+        flash("Quantità non valida.")
+        return redirect(url_for("dettaglio_prodotto", id_prodotto=id_prodotto))
+
+    azione = request.form.get("azione", "carrello")
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute(
+            "SELECT quantita FROM prodotti WHERE id_prodotto = %s",
+            (id_prodotto,)
+        )
+
+        prodotto = cursor.fetchone()
+
+        if prodotto is None:
+            return "Prodotto non trovato", 404
+
+        disponibile = prodotto[0]
+
+        if disponibile < 1:
+            flash("Prodotto esaurito.")
+            return redirect(url_for("dettaglio_prodotto", id_prodotto=id_prodotto))
+
+        cursor.execute("""
+            SELECT quantita
+            FROM carrello
+            WHERE id_persona = %s AND id_prodotto = %s
+        """, (session["id_persona"], id_prodotto))
+
+        presente = cursor.fetchone()
+
+        nuova_quantita = (presente[0] if presente else 0) + quantita
+
+        if nuova_quantita > disponibile:
+            nuova_quantita = disponibile
+            flash("Hai raggiunto la quantità massima disponibile.")
+
+        if presente:
+            cursor.execute("""
+                UPDATE carrello
+                SET quantita = %s
+                WHERE id_persona = %s AND id_prodotto = %s
+            """, (nuova_quantita, session["id_persona"], id_prodotto))
+        else:
+            cursor.execute("""
+                INSERT INTO carrello (id_persona, id_prodotto, quantita)
+                VALUES (%s, %s, %s)
+            """, (session["id_persona"], id_prodotto, nuova_quantita))
+
+        conn.commit()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    if azione == "acquista":
+        return redirect(url_for("checkout"))
+
+    flash("Prodotto aggiunto al carrello!")
+
+    return redirect(url_for("carrello"))
+
+
+@app.route("/carrello/aggiorna/<int:id_prodotto>", methods=["POST"])
+@login_required
+def aggiorna_carrello(id_prodotto):
+
+    try:
+        quantita = int(request.form.get("quantita", ""))
+
+        if quantita < 1:
+            raise ValueError
+
+    except ValueError:
+        flash("Quantità non valida.")
+        return redirect(url_for("carrello"))
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute(
+            "SELECT quantita FROM prodotti WHERE id_prodotto = %s",
+            (id_prodotto,)
+        )
+
+        prodotto = cursor.fetchone()
+
+        if prodotto is None or prodotto[0] < 1:
+            cursor.execute("""
+                DELETE FROM carrello
+                WHERE id_persona = %s AND id_prodotto = %s
+            """, (session["id_persona"], id_prodotto))
+
+            flash("Il prodotto non è più disponibile ed è stato rimosso.")
+
+        else:
+
+            if quantita > prodotto[0]:
+                quantita = prodotto[0]
+                flash("Quantità ridotta al massimo disponibile.")
+
+            cursor.execute("""
+                UPDATE carrello
+                SET quantita = %s
+                WHERE id_persona = %s AND id_prodotto = %s
+            """, (quantita, session["id_persona"], id_prodotto))
+
+        conn.commit()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return redirect(url_for("carrello"))
+
+
+@app.route("/carrello/rimuovi/<int:id_prodotto>", methods=["POST"])
+@login_required
+def rimuovi_dal_carrello(id_prodotto):
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            DELETE FROM carrello
+            WHERE id_persona = %s AND id_prodotto = %s
+        """, (session["id_persona"], id_prodotto))
+
+        conn.commit()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    flash("Prodotto rimosso dal carrello.")
+
+    return redirect(url_for("carrello"))
+
+
+@app.route("/checkout", methods=["GET", "POST"])
+@login_required
+def checkout():
+
+    id_persona = session["id_persona"]
+    errore = None
+    dati = {}
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        articoli = leggi_carrello(cursor, id_persona)
+
+        if not articoli:
+            flash("Il tuo carrello è vuoto.")
+            return redirect(url_for("carrello"))
+
+        for a in articoli:
+            if a[3] > a[4]:
+                flash(
+                    "«" + a[1] + "» non è disponibile nella quantità "
+                    "richiesta. Modifica il carrello."
+                )
+                return redirect(url_for("carrello"))
+
+        totale = calcola_totale(articoli)
+
+        if request.method == "POST":
+
+            dati = request.form
+
+            nome = dati.get("nome", "").strip()
+            cognome = dati.get("cognome", "").strip()
+            indirizzo = dati.get("indirizzo", "").strip()
+            citta = dati.get("citta", "").strip()
+            cap = dati.get("cap", "").strip()
+            provincia = dati.get("provincia", "").strip().upper()
+            telefono = dati.get("telefono", "").strip()
+
+            cifre_telefono = sum(c.isdigit() for c in telefono)
+
+            if not all([nome, cognome, indirizzo, citta, cap, provincia, telefono]):
+                errore = "Compila tutti i campi obbligatori."
+
+            elif not (cap.isdigit() and len(cap) == 5):
+                errore = "Il CAP deve essere di 5 cifre."
+
+            elif not (len(provincia) == 2 and provincia.isalpha()):
+                errore = "Inserisci la sigla della provincia (2 lettere)."
+
+            elif cifre_telefono < 6 or not all(
+                c.isdigit() or c in "+ -" for c in telefono
+            ):
+                errore = "Numero di telefono non valido."
+
+            else:
+
+                cursor.execute("""
+                    INSERT INTO ordini
+                    (id_persona, nome, cognome, indirizzo, citta,
+                     cap, provincia, telefono, totale)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    id_persona, nome, cognome, indirizzo, citta,
+                    cap, provincia, telefono, totale
+                ))
+
+                id_ordine = cursor.lastrowid
+
+                for a in articoli:
+
+                    # Scala il magazzino solo se c'è ancora abbastanza quantità
+                    cursor.execute("""
+                        UPDATE prodotti
+                        SET quantita = quantita - %s
+                        WHERE id_prodotto = %s AND quantita >= %s
+                    """, (a[3], a[0], a[3]))
+
+                    if cursor.rowcount == 0:
+                        conn.rollback()
+                        flash(
+                            "«" + a[1] + "» non è più disponibile nella "
+                            "quantità richiesta."
+                        )
+                        return redirect(url_for("carrello"))
+
+                    cursor.execute("""
+                        INSERT INTO righe_ordine
+                        (id_ordine, id_prodotto, nome_prodotto,
+                         quantita, prezzo_unitario)
+                        VALUES (%s, %s, %s, %s, %s)
+                    """, (id_ordine, a[0], a[1], a[3], a[2]))
+
+                cursor.execute(
+                    "DELETE FROM carrello WHERE id_persona = %s",
+                    (id_persona,)
+                )
+
+                conn.commit()
+
+                return redirect(url_for("ordine_confermato", id_ordine=id_ordine))
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "checkout.html",
+        articoli=articoli,
+        totale=totale,
+        errore=errore,
+        dati=dati
+    )
+
+
+@app.route("/ordine/<int:id_ordine>")
+@login_required
+def ordine_confermato(id_ordine):
+
+    conn = connetti_db()
+    cursor = conn.cursor()
+
+    try:
+
+        cursor.execute("""
+            SELECT id_ordine, nome, cognome, indirizzo, citta,
+                   cap, provincia, telefono, totale, data_ordine
+            FROM ordini
+            WHERE id_ordine = %s AND id_persona = %s
+        """, (id_ordine, session["id_persona"]))
+
+        ordine = cursor.fetchone()
+
+        if ordine is None:
+            return "Ordine non trovato", 404
+
+        cursor.execute("""
+            SELECT nome_prodotto, quantita, prezzo_unitario
+            FROM righe_ordine
+            WHERE id_ordine = %s
+        """, (id_ordine,))
+
+        righe = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template("ordine_confermato.html", ordine=ordine, righe=righe)
+
+
 @app.route("/immagine/<int:id_prodotto>")
 @login_required
 def immagine_prodotto(id_prodotto):
@@ -894,7 +1404,7 @@ def admin():
     try:
 
         cursor.execute("""
-            SELECT id_prodotto, nome, descrizione, prezzo, quantita
+            SELECT id_prodotto, nome, descrizione, prezzo, quantita, categoria
             FROM prodotti
             ORDER BY id_prodotto DESC
         """)
@@ -916,6 +1426,11 @@ def nuovo_prodotto():
     descrizione = request.form.get("descrizione", "").strip()
     prezzo = request.form.get("prezzo", "")
     quantita = request.form.get("quantita", "")
+
+    categoria = request.form.get("categoria", "")
+
+    if categoria not in CATEGORIE_NOMI:
+        categoria = None
 
     if not nome or not prezzo or not quantita:
 
@@ -960,15 +1475,16 @@ def nuovo_prodotto():
 
         cursor.execute("""
             INSERT INTO prodotti
-            (nome, descrizione, prezzo, quantita, immagine, tipo_immagine)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            (nome, descrizione, prezzo, quantita, immagine, tipo_immagine, categoria)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
         """, (
             nome,
             descrizione,
             prezzo,
             quantita,
             immagine,
-            tipo_immagine
+            tipo_immagine,
+            categoria
         ))
 
         conn.commit()
@@ -1022,7 +1538,7 @@ def modifica_prodotto(id_prodotto):
 
             return redirect(url_for("admin"))
 
-        file = request.files.get("immagine")
+        file = request.files.get("immagine_file")
 
         if file and file.filename:
 
@@ -1071,6 +1587,19 @@ def modifica_prodotto(id_prodotto):
                 id_prodotto
             ))
 
+        if "categoria" in request.form:
+
+            categoria = request.form.get("categoria", "")
+
+            if categoria not in CATEGORIE_NOMI:
+                categoria = None
+
+            cursor.execute("""
+                UPDATE prodotti
+                SET categoria = %s
+                WHERE id_prodotto = %s
+            """, (categoria, id_prodotto))
+
         conn.commit()
 
         cursor.close()
@@ -1083,7 +1612,7 @@ def modifica_prodotto(id_prodotto):
     try:
 
         cursor.execute("""
-            SELECT id_prodotto, nome, descrizione, prezzo, quantita
+            SELECT id_prodotto, nome, descrizione, prezzo, quantita, categoria
             FROM prodotti
             WHERE id_prodotto = %s
         """, (id_prodotto,))
@@ -1159,6 +1688,16 @@ def server_records():
 @app.route('/chi-siamo')
 def chi_siamo():
     return render_template('chi_siamo.html')
+
+
+@app.route('/condizioni-vendita')
+def condizioni_vendita():
+    return render_template('condizioni_vendita.html')
+
+
+@app.route('/privacy-cookie')
+def privacy_cookie():
+    return render_template('privacy_cookie.html')
 
 
 @app.route("/api/dati", methods=["POST"])

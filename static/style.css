@@ -28,23 +28,32 @@ a {
     background-color: #131921;
     color: white;
     min-height: 75px;
-    padding: 15px 4%;
+    padding: 10px 4%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 25px;
 }
 
+/* LOGO ELECTROSHOP */
 .logo {
-    color: white;
-    font-size: 26px;
-    font-weight: bold;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: #D9DEE5;
+    padding: 5px;
+    border-radius: 8px;
 }
 
-.logo span {
-    color: #ff9900;
+.logo img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    display: block;
 }
+
+/* BARRA DI RICERCA */
 
 .search-bar {
     display: flex;
@@ -73,6 +82,8 @@ a {
 .search-bar button:hover {
     background-color: #f3a847;
 }
+
+/* LINK HEADER */
 
 .header-links {
     display: flex;
@@ -434,8 +445,9 @@ a {
 
 @media (max-width: 480px) {
 
-    .logo {
-        font-size: 22px;
+    .logo img {
+        width: 55px;
+        height: 55px;
     }
 
     .header-links {

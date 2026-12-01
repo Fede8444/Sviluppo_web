@@ -1,5 +1,4 @@
 
-```html
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -37,21 +36,162 @@
             font-size: 13px;
             margin-top: 20px;
         }
+
+        .categories a.attiva {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* Filtri prodotti */
+        .filtri {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+        }
+
+        .filtri-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-end;
+        }
+
+        .filtri-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .filtri-form input[type="number"],
+        .filtri-form select {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font: inherit;
+            font-weight: normal;
+        }
+
+        .filtri-form input[type="number"] {
+            width: 110px;
+        }
+
+        .filtri-form .checkbox {
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 9px;
+            font-weight: normal;
+        }
+
+        .filtri-form .checkbox input {
+            width: 17px;
+            height: 17px;
+        }
+
+        .filtri-azioni {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding-bottom: 4px;
+        }
+
+        .filtri-azioni button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #ffd814;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .filtri-azioni button:hover {
+            background: #f7ca00;
+        }
+
+        .filtri-azioni a {
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        .filtri-azioni a:hover {
+            text-decoration: underline;
+        }
+
+        .risultati {
+            color: #555;
+            margin: 0 0 15px;
+        }
+
+        /* Logo ElectroShop */
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #D9DEE5;
+            padding: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            display: block;
+        }
     </style>
 </head>
 
 <body>
 
     <header class="header">
-        <a href="{{ url_for('home') }}" class="logo">Electro<span>Shop</span></a>
 
-        <form class="search-bar" action="{{ url_for('home') }}" method="GET">
-            <input type="text" name="q" placeholder="Cerca un prodotto..." value="{{ request.args.get('q', '') }}">
+        <!-- Logo -->
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            <img
+                src="{{ url_for('static', filename='img/logo/images.png') }}"
+                alt="Logo ElectroShop"
+            >
+        </a>
+
+        <!-- Barra di ricerca -->
+        <form class="search-bar" action="{{ url_for('dashboard') }}" method="GET">
+            <input
+                type="text"
+                name="q"
+                placeholder="Cerca un prodotto..."
+                value="{{ request.args.get('q', '') }}"
+            >
+            {% if filtri.categoria %}
+                <input type="hidden" name="categoria" value="{{ filtri.categoria }}">
+            {% endif %}
+            {% if filtri.prezzo_min %}
+                <input type="hidden" name="prezzo_min" value="{{ filtri.prezzo_min }}">
+            {% endif %}
+            {% if filtri.prezzo_max %}
+                <input type="hidden" name="prezzo_max" value="{{ filtri.prezzo_max }}">
+            {% endif %}
+            {% if filtri.disponibili %}
+                <input type="hidden" name="disponibili" value="1">
+            {% endif %}
+            {% if filtri.ordine != 'recenti' %}
+                <input type="hidden" name="ordine" value="{{ filtri.ordine }}">
+            {% endif %}
             <button type="submit">Cerca</button>
         </form>
 
+        <!-- Collegamenti -->
         <nav class="header-links">
+
             {% if session.get('token') %}
+
+                <a href="{{ url_for('carrello') }}">Carrello ({{ num_carrello }})</a>
+
                 <a href="{{ url_for('dashboard') }}">Il mio account</a>
 
                 {% if session.get('ruolo') == 'gestore' %}
@@ -59,32 +199,120 @@
                 {% endif %}
 
                 <a href="{{ url_for('logout') }}">Esci</a>
+
             {% else %}
+
                 <a href="{{ url_for('login') }}">Accedi</a>
                 <a href="{{ url_for('registrati') }}">Registrati</a>
+
             {% endif %}
+
         </nav>
+
     </header>
 
+    <!-- Categorie -->
     <nav class="categories">
-        <a href="#">Tutte le categorie</a>
-        <a href="#">Smartphone</a>
-        <a href="#">Computer</a>
-        <a href="#">Gaming</a>
-        <a href="#">Audio</a>
-        <a href="#">Accessori</a>
+        <a href="{{ url_for('dashboard') }}"
+           class="{{ 'attiva' if not filtri.categoria }}">Tutte le categorie</a>
+
+        {% for slug, nome in categorie %}
+            <a href="{{ url_for('dashboard', categoria=slug) }}"
+               class="{{ 'attiva' if filtri.categoria == slug }}">{{ nome }}</a>
+        {% endfor %}
     </nav>
 
     <main class="main-content">
 
+        <!-- Presentazione -->
         <section class="welcome">
             <h1>Benvenuto su ElectroShop</h1>
             <p>Scopri i migliori prodotti di elettronica.</p>
         </section>
 
+        <!-- Prodotti -->
         <section class="products-section">
 
             <h2>I nostri prodotti</h2>
+
+            <div class="filtri">
+
+                <form class="filtri-form"
+                      action="{{ url_for('dashboard') }}"
+                      method="GET">
+
+                    {% if filtri.q %}
+                        <input type="hidden" name="q" value="{{ filtri.q }}">
+                    {% endif %}
+
+                    {% if filtri.categoria %}
+                        <input type="hidden" name="categoria" value="{{ filtri.categoria }}">
+                    {% endif %}
+
+                    <label>
+                        Prezzo minimo (€)
+                        <input type="number"
+                               name="prezzo_min"
+                               min="0"
+                               step="0.01"
+                               value="{{ filtri.prezzo_min }}">
+                    </label>
+
+                    <label>
+                        Prezzo massimo (€)
+                        <input type="number"
+                               name="prezzo_max"
+                               min="0"
+                               step="0.01"
+                               value="{{ filtri.prezzo_max }}">
+                    </label>
+
+                    <label>
+                        Ordina per
+                        <select name="ordine">
+                            <option value="recenti" {{ 'selected' if filtri.ordine == 'recenti' }}>
+                                Più recenti
+                            </option>
+                            <option value="prezzo_asc" {{ 'selected' if filtri.ordine == 'prezzo_asc' }}>
+                                Prezzo crescente
+                            </option>
+                            <option value="prezzo_desc" {{ 'selected' if filtri.ordine == 'prezzo_desc' }}>
+                                Prezzo decrescente
+                            </option>
+                            <option value="nome" {{ 'selected' if filtri.ordine == 'nome' }}>
+                                Nome (A-Z)
+                            </option>
+                        </select>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               name="disponibili"
+                               value="1"
+                               {{ 'checked' if filtri.disponibili }}>
+                        Solo disponibili
+                    </label>
+
+                    <div class="filtri-azioni">
+                        <button type="submit">Applica filtri</button>
+
+                        {% if filtri_attivi %}
+                            <a href="{{ url_for('dashboard', q=filtri.q or None, categoria=filtri.categoria or None) }}">
+                                Reimposta filtri
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </form>
+
+            </div>
+
+            <p class="risultati">
+                {% if filtri.categoria %}Categoria «{{ categorie_nomi[filtri.categoria] }}» · {% endif %}
+                {% if filtri.q %}Risultati per «{{ filtri.q }}»: {% endif %}
+                {{ prodotti|length }}
+                {{ 'prodotto trovato' if prodotti|length == 1 else 'prodotti trovati' }}
+            </p>
 
             {% if prodotti %}
 
@@ -95,6 +323,7 @@
                         <article class="product-card">
 
                             <div class="product-image">
+
                                 <img
                                     src="{{ url_for('immagine_prodotto', id_prodotto=prodotto[0]) }}"
                                     alt="{{ prodotto[1] }}"
@@ -104,6 +333,7 @@
                                 <div class="image-placeholder" style="display: none;">
                                     Nessuna immagine
                                 </div>
+
                             </div>
 
                             <div class="product-info">
@@ -142,8 +372,13 @@
             {% else %}
 
                 <div class="empty-products">
-                    <h3>Non ci sono ancora prodotti</h3>
-                    <p>Torna più tardi per scoprire le novità!</p>
+                    {% if filtri.q or filtri.categoria or filtri.prezzo_min or filtri.prezzo_max or filtri.disponibili %}
+                        <h3>Nessun prodotto corrisponde alla tua ricerca</h3>
+                        <p>Prova a cambiare o a rimuovere qualche filtro.</p>
+                    {% else %}
+                        <h3>Non ci sono ancora prodotti</h3>
+                        <p>Torna più tardi per scoprire le novità!</p>
+                    {% endif %}
                 </div>
 
             {% endif %}
@@ -152,19 +387,31 @@
 
     </main>
 
+    <!-- Footer -->
     <footer class="footer">
 
         <h3>ElectroShop</h3>
 
         <p>
             Contatta la nostra assistenza:
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=electroshop.assistenza@gmail.com" target="_blank">
+            <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=electroshop.assistenza@gmail.com"
+                target="_blank"
+            >
                 electroshop.assistenza@gmail.com
             </a>
         </p>
 
         <p>
             <a href="{{ url_for('chi_siamo') }}">Chi siamo</a>
+        </p>
+
+        <p>
+            <a href="{{ url_for('condizioni_vendita') }}">Condizioni di vendita</a>
+        </p>
+
+        <p>
+            <a href="{{ url_for('privacy_cookie') }}">Privacy e cookie</a>
         </p>
 
         <p class="copyright">
@@ -175,4 +422,3 @@
 
 </body>
 </html>
-```
